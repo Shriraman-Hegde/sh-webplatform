@@ -81,11 +81,11 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 ## Form fields
 
-`wk-text-field`, `wk-number-field`, `wk-password-field`, `wk-search-field`, `wk-combobox`, `wk-slider`, `wk-file-drop`, `wk-date-field`, `wk-time-field`, `wk-pin-field`, `wk-color-field`, and `wk-tag-field` share this contract:
+`wk-text-field`, `wk-number-field`, `wk-password-field`, `wk-search-field`, `wk-combobox`, `wk-slider`, `wk-file-drop`, `wk-date-field`, `wk-time-field`, `wk-pin-field`, `wk-color-field`, `wk-tag-field`, and `wk-multi-select` share this contract:
 
 | Attribute | Role |
 |-----------|------|
-| `name` | Form name. `wk-pin-field` submits one value. `wk-tag-field` submits the tags joined by commas. |
+| `name` | Form name. `wk-pin-field` submits one value. `wk-tag-field` submits the tags joined by commas. `wk-multi-select` submits the chosen option ids joined by commas, in option order. |
 | `size` | `sm`, `md`, or `lg`. Sets the control height through the bootstrap tokens. |
 | `hint` | Helper text under the control |
 | `message` | Status or error text under the hint |
@@ -94,7 +94,7 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 `wk-number-field` snaps a typed value to `step`, then clamps it to `min` and `max`. `wk-search-field` emits `wk-input` while typing and `wk-search` on submit. `wk-file-drop` drops files that do not match `accept`.
 
-`wk-select` and `wk-combobox` take `placement` and `hoist`. Select placement is `bottom`, `top`, `start`, or `end`. Combobox placement is `bottom` or `top`. `hoist` paints the list on the top layer. Arrow keys move, Enter chooses, Escape closes.
+`wk-select`, `wk-combobox`, and `wk-multi-select` take `placement` and `hoist`. Select and multi-select placement is `bottom`, `top`, `start`, or `end`. Combobox placement is `bottom` or `top`. `hoist` paints the list on the top layer. Arrow keys move, Enter chooses, Escape closes. Multi-select leaves the list open while ids are added and removed, and shows each chosen label as a chip.
 
 `wk-date-field` keeps `value` as `YYYY-MM-DD`. The calendar icon sits inside the field (`icon-position` is `start` or `end`, default `end`) and opens `wk-calendar` in a popover (`part=picker`). On the calendar, single arrows move a month, double arrows move a year, and the month and year labels open lists so you can jump. `wk-calendar` is also a standalone month grid.
 
@@ -104,7 +104,7 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 ### `form/`
 
-`wk-button`, `wk-text-field`, `wk-textarea`, `wk-select`, `wk-checkbox`, `wk-switch`, `wk-radio-group`, `wk-number-field`, `wk-password-field`, `wk-search-field`, `wk-combobox`, `wk-slider`, `wk-file-drop`, `wk-date-field`, `wk-time-field`, `wk-pin-field`, `wk-color-field`, `wk-tag-field`
+`wk-button`, `wk-text-field`, `wk-textarea`, `wk-select`, `wk-multi-select`, `wk-checkbox`, `wk-switch`, `wk-radio-group`, `wk-number-field`, `wk-password-field`, `wk-search-field`, `wk-combobox`, `wk-slider`, `wk-file-drop`, `wk-date-field`, `wk-time-field`, `wk-pin-field`, `wk-color-field`, `wk-tag-field`
 
 ### `layout/`
 
