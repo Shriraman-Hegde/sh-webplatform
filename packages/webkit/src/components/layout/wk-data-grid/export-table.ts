@@ -6,8 +6,9 @@ function cell(row: WkGridRow, key: string): string {
 }
 
 function csvCell(value: string): string {
-  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const text = /^[=+\-@\t]/.test(value) ? `'${value}` : value;
+  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
 
 export function tableCsv(columns: WkGridColumn[], rows: WkGridRow[]): string {
@@ -25,6 +26,7 @@ function pdfText(value: string): string {
     if (char === ")") return "\\)";
     const code = char.codePointAt(0) ?? 63;
     if (code < 32 || code > 255) return "?";
+    if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
     return char;
   }).join("");
   return `(${encoded})`;
@@ -77,8 +79,8 @@ export function tablePdf(title: string, columns: WkGridColumn[], rows: WkGridRow
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     `<< /Type /Pages /Kids [${kids}] /Count ${streams.length} >>`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
   ];
   streams.forEach((stream, index) => {
     const content = 6 + index * 2;

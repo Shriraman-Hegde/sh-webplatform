@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-link.css";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { WkElement } from "../../../base/index.js";
+import { safeHref, WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -44,7 +44,7 @@ export class WkLink extends WkElement {
       : null;
     return html`
       <a
-        href=${this.disabled ? nothing : this.href}
+        href=${this.disabled ? nothing : safeHref(this.href) ?? nothing}
         target=${ifDefined(this.target || undefined)}
         rel=${this.target === "_blank" ? "noopener noreferrer" : nothing}
         aria-disabled=${this.disabled ? "true" : "false"}

@@ -1,5 +1,6 @@
 import { expect, fixture, html } from "@open-wc/testing";
 import "../../src/components/layout/wk-data-grid/index.js";
+import { tableCsv, tablePdf } from "../../src/components/layout/wk-data-grid/export-table.js";
 import type { WkDataGrid } from "../../src/components/layout/wk-data-grid/index.js";
 
 const columns = [
@@ -627,5 +628,17 @@ describe("wk-data-grid", () => {
     await el.updateComplete;
     expect((el.shadowRoot?.querySelector("tbody .handle") as HTMLButtonElement).disabled).to.equal(false);
     expect(el.sortKey).to.equal("");
+  });
+
+  it("prefixes spreadsheet formulas in csv and writes accents as WinAnsi bytes", () => {
+    const csv = tableCsv(
+      [{ key: "name", label: "Name" }],
+      [{ name: "=1+1" }, { name: "Café" }],
+    ).replace(/^\uFEFF/, "");
+    expect(csv).to.equal("Name\r\n'=1+1\r\nCafé");
+    const pdf = new TextDecoder().decode(tablePdf("Records", [{ key: "name", label: "Name" }], [{ name: "Café" }]));
+    expect(pdf).to.include("/WinAnsiEncoding");
+    expect(pdf).to.include("\\351");
+    expect(pdf).to.not.include("Ã©");
   });
 });

@@ -1,24 +1,43 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-textarea.css";
-import { WkElement } from "../../../base/index.js";
+import { safeHref, WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
+
+const ALLOWED_TAGS = new Set([
+  "A", "B", "BLOCKQUOTE", "BR", "DIV", "EM", "H1", "H2", "H3", "H4", "H5", "H6",
+  "I", "LI", "OL", "P", "S", "SPAN", "STRIKE", "STRONG", "U", "UL",
+]);
+const DROPPED_TAGS = new Set([
+  "BASE", "EMBED", "FORM", "IFRAME", "LINK", "MATH", "META", "OBJECT", "SCRIPT", "STYLE", "SVG",
+]);
 
 function sanitizeHtml(raw: string): string {
   const template = document.createElement("template");
   template.innerHTML = raw;
-  template.content
-    .querySelectorAll("script,style,iframe,object,embed")
-    .forEach((n) => n.remove());
-  template.content.querySelectorAll("*").forEach((el) => {
-    for (const attr of [...el.attributes]) {
-      const name = attr.name.toLowerCase();
-      if (name.startsWith("on") || name === "srcdoc") {
-        el.removeAttribute(attr.name);
+  const walk = (parent: Node) => {
+    for (const child of [...parent.childNodes]) {
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      const el = child as Element;
+      const tag = el.tagName;
+      if (DROPPED_TAGS.has(tag)) {
+        el.remove();
+        continue;
       }
+      if (!ALLOWED_TAGS.has(tag)) {
+        walk(el);
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        el.remove();
+        continue;
+      }
+      const href = tag === "A" ? safeHref(el.getAttribute("href")) : undefined;
+      for (const attr of [...el.attributes]) el.removeAttribute(attr.name);
+      if (tag === "A" && href) el.setAttribute("href", href);
+      walk(el);
     }
-  });
+  };
+  walk(template.content);
   return template.innerHTML;
 }
 
@@ -50,7 +69,7 @@ export class WkTextarea extends WkElement {
   declare showIcons: boolean;
 
   #editor?: HTMLDivElement;
-  #syncing = false;
+  #fromEditor = false;
 
   constructor() {
     super();
@@ -71,6 +90,13 @@ export class WkTextarea extends WkElement {
     cssText(wkStyles),
   ];
 
+  protected willUpdate(changed: Map<string, unknown>): void {
+    if (this.rich && (changed.has("value") || changed.has("rich")) && !this.#fromEditor) {
+      const next = sanitizeHtml(this.value);
+      if (next !== this.value) this.value = next;
+    }
+  }
+
   protected firstUpdated(): void {
     this.bindEditor();
   }
@@ -79,17 +105,10 @@ export class WkTextarea extends WkElement {
     if (changed.has("rich")) {
       this.bindEditor();
     }
-    if (
-      this.rich &&
-      changed.has("value") &&
-      this.#editor &&
-      !this.#syncing &&
-      this.#editor.innerHTML !== this.value
-    ) {
-      this.#syncing = true;
-      this.#editor.innerHTML = this.value;
-      this.#syncing = false;
+    if (this.rich && changed.has("value") && this.#editor && !this.#fromEditor) {
+      if (sanitizeHtml(this.#editor.innerHTML) !== this.value) this.#editor.innerHTML = this.value;
     }
+    this.#fromEditor = false;
     if (this.#editor) {
       this.#editor.contentEditable = this.disabled ? "false" : "true";
     }
@@ -100,9 +119,7 @@ export class WkTextarea extends WkElement {
       ? (this.renderRoot.querySelector(".editor") ?? undefined)
       : undefined;
     if (this.#editor && this.value) {
-      this.#syncing = true;
-      this.#editor.innerHTML = this.value;
-      this.#syncing = false;
+      this.#editor.innerHTML = sanitizeHtml(this.value);
     }
   }
 
@@ -119,11 +136,11 @@ export class WkTextarea extends WkElement {
   }
 
   private emitRich(type: "wk-input" | "wk-change") {
-    const raw = this.#editor?.innerHTML ?? "";
-    const next = sanitizeHtml(raw);
-    this.#syncing = true;
-    this.value = next;
-    this.#syncing = false;
+    const next = sanitizeHtml(this.#editor?.innerHTML ?? "");
+    if (this.value !== next) {
+      this.#fromEditor = true;
+      this.value = next;
+    }
     this.dispatchEvent(
       new CustomEvent(type, {
         detail: { value: next },
@@ -143,8 +160,9 @@ export class WkTextarea extends WkElement {
   private link() {
     if (this.disabled) return;
     const url = window.prompt("Link URL");
-    if (!url) return;
-    this.exec("createLink", url);
+    const href = safeHref(url);
+    if (!href) return;
+    this.exec("createLink", href);
   }
 
   private tool(

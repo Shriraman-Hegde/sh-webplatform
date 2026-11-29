@@ -1,7 +1,7 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-breadcrumbs.css";
-import { WkElement } from "../../../base/index.js";
+import { safeHref, WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -33,7 +33,7 @@ export class WkBreadcrumbs extends WkElement {
             (item, index) => html`
               <li>
                 ${index > 0 ? html`<span class="sep" aria-hidden="true">/</span>` : null}
-                ${index === last || !item.href
+                ${index === last || !safeHref(item.href)
                   ? html`<span
                       class="crumb"
                       aria-current=${index === last ? "page" : undefined}
@@ -41,7 +41,7 @@ export class WkBreadcrumbs extends WkElement {
                         ? html`<wk-icon name=${item.icon} size="sm"></wk-icon>`
                         : null}${item.label}</span
                     >`
-                  : html`<a class="crumb" href=${item.href}
+                  : html`<a class="crumb" href=${safeHref(item.href)}
                       >${item.icon
                         ? html`<wk-icon name=${item.icon} size="sm"></wk-icon>`
                         : null}${item.label}</a

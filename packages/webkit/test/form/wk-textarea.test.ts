@@ -29,4 +29,30 @@ describe("wk-textarea", () => {
     expect(el.shadowRoot?.querySelector('[role="toolbar"]')).to.exist;
     expect(el.shadowRoot?.querySelector(".editor")).to.exist;
   });
+
+  it("keeps formatting and drops markup the editor must not run", async () => {
+    const el = await fixture<WkTextarea>(html`
+      <wk-textarea
+        rich
+        .value=${'<img src="x" onerror="1"><a href="javascript:void(0)">open</a><p><b>Hi</b></p>'}
+      ></wk-textarea>
+    `);
+    const editor = el.shadowRoot?.querySelector(".editor");
+    expect(editor?.querySelector("img")).to.equal(null);
+    expect(editor?.innerHTML ?? "").to.not.include("onerror");
+    expect(editor?.innerHTML ?? "").to.not.include("javascript:");
+    expect(editor?.querySelector("b")?.textContent).to.equal("Hi");
+    expect(el.value).to.not.include("onerror");
+  });
+
+  it("leaves the editor nodes in place while typing", async () => {
+    const el = await fixture<WkTextarea>(html`<wk-textarea rich></wk-textarea>`);
+    const editor = el.shadowRoot?.querySelector(".editor") as HTMLDivElement;
+    editor.innerHTML = "<p>Hi</p>";
+    const node = editor.firstChild;
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    await el.updateComplete;
+    expect(editor.firstChild).to.equal(node);
+    expect(el.value).to.include("Hi");
+  });
 });
