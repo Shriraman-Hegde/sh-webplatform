@@ -2,6 +2,7 @@ export * from "./form/wk-button/index.js";
 export * from "./form/wk-text-field/index.js";
 export * from "./form/wk-textarea/index.js";
 export * from "./form/wk-select/index.js";
+export * from "./form/wk-multi-select/index.js";
 export * from "./form/wk-checkbox/index.js";
 export * from "./form/wk-switch/index.js";
 export * from "./form/wk-radio-group/index.js";
