@@ -3,7 +3,7 @@ import { createRef, ref } from "lit/directives/ref.js";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-multi-select.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 import {
@@ -22,7 +22,7 @@ export type { WkSelectOption, WkSelectPlacement };
 
 const GAP = 4;
 
-export class WkMultiSelect extends WkElement {
+export class WkMultiSelect extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -48,6 +48,7 @@ export class WkMultiSelect extends WkElement {
   declare activeIndex: number;
 
   #tokens: string[] = [];
+  #overlay?: OverlayWatch;
   #listId = `wk-multi-select-${Math.random().toString(36).slice(2, 9)}`;
   #box = createRef<HTMLElement>();
   #menu = createRef<HTMLElement>();
@@ -61,35 +62,37 @@ export class WkMultiSelect extends WkElement {
     this.hoist = false;
     this.open = false;
     this.activeIndex = 0;
-    this.value = "";
+    this.value = [];
   }
 
-  get value(): string {
-    return this.#posted();
+  get value(): string[] {
+    return this.#resolved();
   }
 
-  set value(next: string) {
-    const raw = typeof next === "string" ? next : "";
-    const previous = this.#posted();
-    this.#tokens = raw === "" ? [] : raw.split(",");
+  set value(next: string[] | string) {
+    const ids = Array.isArray(next)
+      ? next.map(String)
+      : typeof next === "string" && next !== ""
+        ? next.split(",")
+        : [];
+    const previous = this.#resolved();
+    this.#tokens = ids;
     this.requestUpdate("value", previous);
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener("keydown", this.#onHostKeydown);
     document.addEventListener("pointerdown", this.#onDocPointer);
-    window.addEventListener("resize", this.#onReposition);
-    window.addEventListener("scroll", this.#onReposition, true);
+    this.#overlay = watchOverlay(this.#onReposition, () => this.open);
   }
 
   disconnectedCallback() {
     this.removeEventListener("keydown", this.#onHostKeydown);
     document.removeEventListener("pointerdown", this.#onDocPointer);
-    window.removeEventListener("resize", this.#onReposition);
-    window.removeEventListener("scroll", this.#onReposition, true);
+    this.#overlay?.stop();
     super.disconnectedCallback();
   }
 
@@ -110,6 +113,7 @@ export class WkMultiSelect extends WkElement {
     if (changed.has("open") || (this.open && (changed.has("hoist") || changed.has("placement")))) {
       this.#syncMenu();
     }
+    this.#overlay?.sync();
   }
 
   #inOptionOrder(ids: readonly string[]): { values: string[]; chosen: WkSelectOption[] } {
@@ -131,20 +135,19 @@ export class WkMultiSelect extends WkElement {
     return this.#inOptionOrder(this.#tokens).values;
   }
 
-  #posted(): string {
-    return this.#resolved().join(",");
+  #same(left: readonly string[], right: readonly string[]): boolean {
+    return left.length === right.length && left.every((id, index) => id === right[index]);
   }
 
   #commit(next: string[]): void {
-    const before = this.#posted();
+    const before = this.#resolved();
     this.#tokens = next;
     const values = this.#resolved();
-    const after = values.join(",");
-    if (before === after) return;
+    if (this.#same(before, values)) return;
     this.requestUpdate();
     this.dispatchEvent(
       new CustomEvent("wk-change", {
-        detail: { value: after, values },
+        detail: { value: [...values], values: [...values] },
         bubbles: true,
         composed: true,
       }),
@@ -386,7 +389,6 @@ export class WkMultiSelect extends WkElement {
               `,
             )}
           </ul>
-          ${this.name ? html`<input type="hidden" name=${this.name} .value=${values.join(",")} />` : null}
         </div>
         ${fieldNotes(this)}
       </div>

@@ -10,10 +10,21 @@ export class WkSteps extends WkElement {
   static properties = {
     steps: { attribute: false },
     active: { type: String },
+    value: { type: String },
   };
 
   declare steps: WkStep[];
   declare active: string;
+
+  get value(): string {
+    return this.active;
+  }
+
+  set value(next: string) {
+    const active = next == null ? "" : String(next);
+    if (active === this.active) return;
+    this.active = active;
+  }
 
   constructor() {
     super();

@@ -15,9 +15,9 @@
   },
   "include": [
     "index.ts",
+    "icon-names.ts",
     "../webkit/src/catalog.ts",
-    "../webkit/src/boot-icons.ts",
-    "../webkit/src/icons/app-icons.ts",
+    "../webkit/src/icons/app-icon-names.ts",
     "**/landing.tsx",
     "mcp-env.d.ts",
     "src/**/*",

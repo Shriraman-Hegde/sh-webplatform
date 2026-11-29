@@ -1,86 +1,23 @@
-import { html, nothing, type TemplateResult } from "lit";
-import { classMap } from "lit/directives/class-map.js";
-import { repeat } from "lit/directives/repeat.js";
-import { styleMap } from "lit/directives/style-map.js";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-data-grid.css";
-import { WkElement } from "../../../base/index.js";
+import { idList, WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 import "../wk-pagination/index.js";
 import { saveFile, tableCsv, tablePdf } from "./export-table.js";
+import { renderDataGrid } from "./grid-view.js";
 
-export type WkGridColumn = {
-  key: string;
-  label: string;
-  sortable?: boolean;
-  filterable?: boolean;
-  hidden?: boolean;
-};
+import {
+  cellText,
+  childRows,
+  isNumericPair,
+  legacyFlag,
+  sameKeys,
+  type SortDirection,
+} from "./grid-model.js";
+import type { WkGridColumn, WkGridRow, WkGridSpec } from "./grid-model.js";
 
-export type WkGridSpec = {
-  caption?: string;
-  columns: WkGridColumn[];
-  rows: WkGridRow[];
-  sortable?: boolean;
-  filterable?: boolean;
-  columnManager?: boolean;
-  download?: boolean;
-  pagination?: boolean;
-  pageSize?: number;
-  selectable?: boolean;
-  innerRows?: boolean;
-  rowDrag?: boolean;
-};
-
-export type WkGridRow = {
-  id?: string;
-  uuid?: string;
-  detail?: string;
-  rows?: WkGridRow[];
-  grid?: WkGridSpec;
-  [key: string]: string | WkGridRow[] | WkGridSpec | undefined;
-};
-
-function cellText(row: WkGridRow, key: string): string {
-  const value = row[key];
-  return typeof value === "string" ? value : "";
-}
-
-function childRows(row: WkGridRow): WkGridRow[] | null {
-  return Array.isArray(row.rows) ? row.rows : null;
-}
-
-function childGrid(row: WkGridRow): WkGridSpec | null {
-  const grid = row.grid;
-  if (!grid || typeof grid !== "object" || Array.isArray(grid)) return null;
-  if (!Array.isArray(grid.columns) || !Array.isArray(grid.rows)) return null;
-  return grid;
-}
-
-function detailText(row: WkGridRow): string {
-  return typeof row.detail === "string" ? row.detail : "";
-}
-
-type SortDirection = "asc" | "desc";
-
-const legacyFlag = {
-  fromAttribute(value: string | null): boolean {
-    return value !== null && value !== "false";
-  },
-  toAttribute(value: boolean): string | null {
-    return value ? "" : null;
-  },
-};
-
-function sameKeys(left: string[], right: string[]): boolean {
-  return left.length === right.length && left.every((key, index) => key === right[index]);
-}
-
-function isNumericPair(left: string, right: string): boolean {
-  if (left.trim() === "" || right.trim() === "") return false;
-  return Number.isFinite(Number(left)) && Number.isFinite(Number(right));
-}
+export type { WkGridColumn, WkGridRow, WkGridSpec };
 
 export class WkDataGrid extends WkElement {
   static properties = {
@@ -95,6 +32,7 @@ export class WkDataGrid extends WkElement {
     pageSize: { type: Number, attribute: "page-size" },
     page: { type: Number, reflect: true },
     selected: { attribute: false },
+    value: { type: String },
     openIds: { attribute: false },
     selectable: { type: Boolean, reflect: true },
     innerRows: { type: Boolean, reflect: true, attribute: "inner-rows" },
@@ -136,6 +74,14 @@ export class WkDataGrid extends WkElement {
   declare selected: string[];
   declare openIds: string[];
   declare lifted: string;
+
+  get value(): string[] {
+    return [...this.selected];
+  }
+
+  set value(next: string[] | string) {
+    this.selected = idList(next);
+  }
 
   constructor() {
     super();
@@ -202,17 +148,20 @@ export class WkDataGrid extends WkElement {
   private rowUuids = new WeakMap<WkGridRow, string>();
   private nextKey = 0;
 
+  #overlay?: OverlayWatch;
+
   override connectedCallback(): void {
     super.connectedCallback();
-    window.addEventListener("resize", this.onReposition);
-    window.addEventListener("scroll", this.onReposition, true);
+    this.#overlay = watchOverlay(
+      this.onReposition,
+      () => this.managerOpen || this.downloadOpen || this.openFilters.length > 0,
+    );
   }
 
   override disconnectedCallback(): void {
     this.finishDrag();
     this.finishRowDrag();
-    window.removeEventListener("resize", this.onReposition);
-    window.removeEventListener("scroll", this.onReposition, true);
+    this.#overlay?.stop();
     super.disconnectedCallback();
   }
 
@@ -337,6 +286,7 @@ export class WkDataGrid extends WkElement {
   }
 
   protected updated(changed: Map<string, unknown>): void {
+    this.#overlay?.sync();
     const select = this.renderRoot.querySelector<HTMLSelectElement>(".page-size select");
     if (select && select.value !== String(this.pageSize)) select.value = String(this.pageSize);
     if (changed.has("managerOpen")) this.syncManager();
@@ -1011,362 +961,8 @@ export class WkDataGrid extends WkElement {
     if (!menu?.matches(":popover-open")) this.downloadOpen = false;
   }
 
-  private renderGrid(id: string, uuid: string, grid: WkGridSpec, span: number) {
-    const relay = (event: Event) => this.relayInner(id, event);
-    return html`<tr class="inner" data-wk-parent=${uuid}>
-      <td
-        class="nest"
-        colspan=${String(Math.max(span, 1))}
-        @wk-sort=${relay}
-        @wk-filter=${relay}
-        @wk-columns=${relay}
-        @wk-page=${relay}
-        @wk-select=${relay}
-        @wk-expand=${relay}
-        @wk-rows=${relay}
-      >
-        <wk-data-grid
-          caption=${grid.caption ?? ""}
-          .sortable=${grid.sortable !== false}
-          .filterable=${grid.filterable !== false}
-          .columnManager=${grid.columnManager !== false}
-          ?download=${Boolean(grid.download)}
-          ?pagination=${Boolean(grid.pagination)}
-          page-size=${grid.pageSize ?? 10}
-          ?selectable=${Boolean(grid.selectable)}
-          ?inner-rows=${Boolean(grid.innerRows)}
-          ?row-drag=${Boolean(grid.rowDrag)}
-          .columns=${grid.columns}
-          .rows=${grid.rows}
-        ></wk-data-grid>
-      </td>
-    </tr>`;
-  }
-
-  private renderRow(row: WkGridRow, columns: WkGridColumn[], span: number, depth: number): TemplateResult {
-    const id = this.rowKey(row);
-    const uuid = this.rowUuid(row);
-    const name = cellText(row, columns[0]?.key ?? "") || id;
-    const open = this.openIds.includes(id);
-    const children = childRows(row);
-    const grid = childGrid(row);
-    const detail = detailText(row);
-    const expandable = Boolean(detail || children?.length || grid);
-    return html`
-      <tr
-        data-wk-row=${uuid}
-        data-depth=${String(depth)}
-        ?data-open=${open}
-        ?data-selected=${this.selected.includes(id)}
-        style=${styleMap({ "--wk-row-depth": String(depth) })}
-        @dragover=${this.rowDrag ? this.onRowDragOver : null}
-        @dragleave=${this.rowDrag ? this.onRowDragLeave : null}
-        @drop=${this.rowDrag ? (event: DragEvent) => this.onRowDrop(id, event) : null}
-      >
-        ${this.rowDrag
-          ? html`<td class="lead">
-              <button
-                type="button"
-                class="handle"
-                draggable=${this.reorderLocked() ? "false" : "true"}
-                ?disabled=${this.reorderLocked()}
-                aria-label=${this.reorderLocked() ? `Reorder ${name}, unavailable while sorted` : `Reorder ${name}`}
-                aria-pressed=${this.lifted === `row:${id}` ? "true" : "false"}
-                aria-keyshortcuts="ArrowUp ArrowDown Enter"
-                @dragstart=${(event: DragEvent) => this.onRowDragStart(id, event)}
-                @dragend=${this.onRowDragEnd}
-                @keydown=${(event: KeyboardEvent) => this.onRowKey(id, event)}
-              >
-                <wk-icon name="menu" size="sm"></wk-icon>
-              </button>
-            </td>`
-          : nothing}
-        ${this.selectable
-          ? html`<td class="lead">
-              <input
-                type="checkbox"
-                aria-label=${`Select ${name}`}
-                .checked=${this.selected.includes(id)}
-                @change=${() => this.toggleRow(id)}
-              />
-            </td>`
-          : nothing}
-        ${this.innerRows
-          ? html`<td class="lead">
-              ${expandable
-                ? html`<button
-                    class="expander"
-                    type="button"
-                    aria-expanded=${open ? "true" : "false"}
-                    aria-label=${`${open ? "Hide" : "Show"} details for ${name}`}
-                    @click=${() => this.toggleInner(id)}
-                  >
-                    <wk-icon name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>
-                  </button>`
-                : nothing}
-            </td>`
-          : nothing}
-        ${repeat(
-          columns,
-          (column) => column.key,
-          (column, index) => html`<td class=${classMap({ tree: index === 0 })}>${cellText(row, column.key)}</td>`,
-        )}
-      </tr>
-      ${this.innerRows && open && grid ? this.renderGrid(id, uuid, grid, span) : nothing}
-      ${this.innerRows && open && !grid && children?.length
-        ? repeat(children, (child) => this.rowUuid(child), (child) => this.renderRow(child, columns, span, depth + 1))
-        : nothing}
-      ${this.innerRows && open && !grid && !children?.length && detail
-        ? html`<tr class="inner" data-wk-parent=${uuid}><td colspan=${String(Math.max(span, 1))}>${detail}</td></tr>`
-        : nothing}
-    `;
-  }
-
   render() {
-    const { columns, matched, rows, pages, span, pageIds, picked, allPicked, rangeStart, rangeEnd, empty } = this.sheet;
-    return html`
-      <div class="frame">
-        <div class="sheet">
-        <table part="table">
-          ${this.caption || this.columnManager || this.download || (this.rowDrag && this.sortKey)
-            ? html`<caption>
-                <div class="bar">
-                ${this.caption ? html`<span class="title">${this.caption}</span>` : nothing}
-                ${this.rowDrag && this.sortKey
-                  ? html`<button type="button" class="sort-note" @click=${() => this.clearSort()}>
-                      Sorted by ${this.columnByKey(this.sortKey)?.label ?? this.sortKey}. Clear sort to reorder rows.
-                    </button>`
-                  : nothing}
-                ${this.columnManager || this.download
-                  ? html`<div class="tools">
-          ${this.download
-            ? html`<button
-                class="download"
-                type="button"
-                aria-label="Download"
-                aria-haspopup="menu"
-                aria-expanded=${this.downloadOpen ? "true" : "false"}
-                @click=${() => {
-                  this.downloadOpen = !this.downloadOpen;
-                }}
-              >
-                <wk-icon name="download" size="sm"></wk-icon>
-              </button>
-              <div class="downloads" popover="auto" role="menu" aria-label="Download" @toggle=${this.onDownloadToggle}>
-                <button type="button" role="menuitem" @click=${() => this.exportAs("csv")}>CSV</button>
-                <button type="button" role="menuitem" @click=${() => this.exportAs("pdf")}>PDF</button>
-              </div>`
-            : null}
-          ${this.columnManager
-            ? html`<button
-            class="trigger"
-            type="button"
-            aria-label="Columns"
-            aria-haspopup="dialog"
-            aria-expanded=${this.managerOpen ? "true" : "false"}
-            @click=${() => {
-              this.managerOpen = !this.managerOpen;
-            }}
-          >
-            <wk-icon name="settings" size="sm"></wk-icon>
-          </button>
-          <div class="panel" popover="auto" role="dialog" aria-label="Columns" @toggle=${this.onToggle}>
-            ${this.order.map((key) => {
-              const column = this.columnByKey(key);
-              if (!column) return null;
-              const shown = !this.hiddenKeys.includes(key);
-              return html`
-                <div
-                  class="manager-row"
-                  @dragover=${this.onDragOver}
-                  @dragleave=${this.onDragLeave}
-                  @drop=${(event: DragEvent) => this.onDrop(key, event)}
-                >
-                  <button
-                    type="button"
-                    class="handle"
-                    draggable="true"
-                    aria-label=${`Reorder ${column.label}`}
-                    aria-pressed=${this.lifted === `column:${key}` ? "true" : "false"}
-                    aria-keyshortcuts="ArrowLeft ArrowRight Enter"
-                    @dragstart=${(event: DragEvent) => this.onDragStart(key, event)}
-                    @dragend=${this.onDragEnd}
-                    @keydown=${(event: KeyboardEvent) => this.onColumnKey(key, event)}
-                  >
-                    <wk-icon name="menu" size="sm"></wk-icon>
-                  </button>
-                  <label>
-                    <input
-                      type="checkbox"
-                      .checked=${shown}
-                      @change=${() => this.toggleColumn(key)}
-                    />
-                    ${column.label}
-                  </label>
-                </div>
-              `;
-            })}
-          </div>`
-            : nothing}
-                </div>`
-                  : nothing}
-                </div>
-              </caption>`
-            : nothing}
-          <thead>
-            <tr>
-              ${this.rowDrag ? html`<th class="lead"><span class="sr">Reorder</span></th>` : null}
-              ${this.selectable
-                ? html`<th class="lead">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all rows"
-                      .checked=${allPicked}
-                      .indeterminate=${picked > 0 && !allPicked}
-                      ?disabled=${pageIds.length === 0}
-                      @change=${(event: Event) => this.togglePage((event.target as HTMLInputElement).checked, pageIds)}
-                    />
-                  </th>`
-                : null}
-              ${this.innerRows ? html`<th class="lead"><span class="sr">Details</span></th>` : null}
-              ${repeat(columns, (column) => column.key, (column) => {
-                const active = this.sortKey === column.key;
-                const sorting = this.canSort(column);
-                const filtering = this.canFilter(column);
-                const sort = !sorting ? "none" : active ? this.sortDirection === "asc" ? "ascending" : "descending" : "none";
-                const sortIcon = !active ? "chevron-down" : this.sortDirection === "asc" ? "chevron-up" : "chevron-down";
-                const selected = this.filters[column.key] ?? [];
-                const filterOpen = this.openFilters.includes(column.key);
-                const matches = filtering ? this.matchingChoices(column.key) : [];
-                return html`
-                  <th scope="col" aria-sort=${sort}>
-                    <span class="head">
-                      ${sorting
-                        ? html`<button class="sort" type="button" @click=${() => this.sort(column.key)}>
-                            <span>${column.label}</span>
-                            <wk-icon name=${sortIcon} size="sm"></wk-icon>
-                          </button>`
-                        : html`<span class="label">${column.label}</span>`}
-                      ${filtering
-                        ? html`<span class="filter-anchor">
-                            <button
-                              class="filter"
-                              type="button"
-                              data-filter=${column.key}
-                              aria-label=${`Filter ${column.label}`}
-                              aria-haspopup="dialog"
-                              aria-expanded=${filterOpen ? "true" : "false"}
-                              aria-pressed=${selected.length > 0 ? "true" : "false"}
-                              @click=${() => this.toggleFilter(column.key)}
-                            >
-                              <wk-icon name="filter" size="sm"></wk-icon>
-                            </button>
-                            <div
-                              class="choices"
-                              data-key=${column.key}
-                              popover="auto"
-                              role="group"
-                              aria-label=${`Filter ${column.label}`}
-                              @toggle=${() => this.onFilterToggle(column.key)}
-                            >
-                              <div class="finder">
-                                ${selected.map(
-                                  (value) => html`
-                                    <span class="picked">
-                                      <span>${value}</span>
-                                      <button
-                                        type="button"
-                                        aria-label=${`Remove ${value}`}
-                                        @mousedown=${(event: Event) => event.preventDefault()}
-                                        @click=${() => this.pick(column.key, value)}
-                                      >
-                                        <wk-icon name="close" size="sm"></wk-icon>
-                                      </button>
-                                    </span>
-                                  `,
-                                )}
-                                <input
-                                  type="search"
-                                  aria-label=${`Search ${column.label}`}
-                                  placeholder="Search"
-                                  .value=${this.queries[column.key] ?? ""}
-                                  @input=${(event: Event) =>
-                                    this.search(column.key, (event.target as HTMLInputElement).value)}
-                                  @keydown=${(event: KeyboardEvent) => this.onSearchKey(column.key, event)}
-                                />
-                              </div>
-                              <div class="options">
-                                ${matches.length
-                                  ? matches.map(
-                                      (value) => html`
-                                        <label>
-                                          <input
-                                            type="checkbox"
-                                            .checked=${selected.includes(value)}
-                                            @change=${() => this.pick(column.key, value)}
-                                          />
-                                          ${value}
-                                        </label>
-                                      `,
-                                    )
-                                  : html`<p class="empty">No matches</p>`}
-                              </div>
-                            </div>
-                          </span>`
-                        : null}
-                    </span>
-                  </th>
-                `;
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.length
-              ? repeat(rows, (row) => this.rowUuid(row), (row) => this.renderRow(row, columns, span, 0))
-              : html`<tr><td class="empty" colspan=${String(Math.max(span, 1))}>${empty}</td></tr>`}
-          </tbody>
-          ${this.pagination || this.selectable
-            ? html`<tfoot>
-                <tr>
-                  <td colspan=${String(Math.max(span, 1))}>
-                    <div class="pager">
-                      <div class="pager-meta">
-                        ${this.pagination ? html`<span class="range">${rangeStart}–${rangeEnd} of ${matched.length}</span>` : nothing}
-                        ${this.selectable
-                          ? html`<span class="picked-count">${this.selected.length} selected</span>
-                              <button type="button" class="select-all" @click=${() => this.selectFiltered()}>
-                                ${this.sheet.matched.length > 0 && this.sheet.matched.every((row) => {
-                                  const kids = childRows(row);
-                                  const ids = [this.rowKey(row), ...(kids ? this.knownIds(kids) : [])];
-                                  return ids.every((item) => this.selected.includes(item));
-                                })
-                                  ? "Clear selection"
-                                  : "Select all rows"}
-                              </button>`
-                          : nothing}
-                      </div>
-                      ${this.pagination
-                        ? html`<div class="pager-controls">
-                            <label class="page-size">
-                              Rows per page
-                              <select aria-label="Rows per page" @change=${(event: Event) => this.onPageSize(event)}>
-                                ${this.sizeChoices().map(
-                                  (size) => html`<option value=${size} ?selected=${size === this.pageSize}>${size}</option>`,
-                                )}
-                              </select>
-                            </label>
-                            <wk-pagination page=${this.page} pages=${pages} @wk-change=${this.onPage}></wk-pagination>
-                          </div>`
-                        : nothing}
-                    </div>
-                  </td>
-                </tr>
-              </tfoot>`
-            : nothing}
-        </table>
-        </div>
-      </div>
-    `;
+    return renderDataGrid(this);
   }
 }
 

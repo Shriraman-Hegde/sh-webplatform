@@ -17,9 +17,12 @@ const emptyLibrary: IconLibrary = {
 
 let defaultLibrary: IconLibrary = emptyLibrary;
 
-/** Host calls once at boot (diagram: set icon libraries). */
+/** Host calls once at boot (diagram: set icon libraries). Already-rendered elements hear `wk-icons`. */
 export function setIconLibrary(library: IconLibrary): void {
   defaultLibrary = library;
+  if (typeof document !== "undefined") {
+    document.dispatchEvent(new CustomEvent("wk-icons"));
+  }
 }
 
 export function getIconLibrary(): IconLibrary {

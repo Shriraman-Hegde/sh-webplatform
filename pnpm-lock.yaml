@@ -41,7 +41,7 @@ importers:
         version: 1.1.6
       '@sh-webplatform/icons':
         specifier: github:Shriraman-Hegde/sh-webplatform-icons#main
-        version: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3261c90448f6804c10681856335c722da7e93a1d(lit@3.3.3)
+        version: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8(lit@3.3.3)
     devDependencies:
       '@babel/core':
         specifier: ^7.26.0
@@ -141,7 +141,7 @@ importers:
     dependencies:
       '@sh-webplatform/icons':
         specifier: github:Shriraman-Hegde/sh-webplatform-icons#main
-        version: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3261c90448f6804c10681856335c722da7e93a1d(lit@3.3.3)
+        version: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8(lit@3.3.3)
     devDependencies:
       '@types/node':
         specifier: ^22.20.0
@@ -152,6 +152,9 @@ importers:
 
   packages/webkit-mcp:
     dependencies:
+      '@sh-webplatform/icons':
+        specifier: github:Shriraman-Hegde/sh-webplatform-icons#main
+        version: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8(lit@3.3.3)
       mcp-use:
         specifier: 2.12.10
         version: 2.12.10(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(terser@5.51.4)(vite@8.1.6(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4))(zod@4.6.7)
@@ -1961,8 +1964,8 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@sh-webplatform/icons@https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3261c90448f6804c10681856335c722da7e93a1d':
-    resolution: {tarball: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3261c90448f6804c10681856335c722da7e93a1d}
+  '@sh-webplatform/icons@https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8':
+    resolution: {tarball: https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8}
     version: 0.1.0
     peerDependencies:
       lit: ^3.2.0
@@ -7179,7 +7182,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@sh-webplatform/icons@https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3261c90448f6804c10681856335c722da7e93a1d(lit@3.3.3)':
+  '@sh-webplatform/icons@https://codeload.github.com/Shriraman-Hegde/sh-webplatform-icons/tar.gz/3968177d0199cf3a509583e05815e436c9f659b8(lit@3.3.3)':
     dependencies:
       lit: 3.3.3
 

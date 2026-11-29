@@ -8,12 +8,13 @@ const meta: Meta = {
   component: "wk-tag-field",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. name submits the tags joined by commas.",
+    "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. A named control posts one entry per tag.",
   ),
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
-    tags: attr("Property: string[]", { control: false }),
+    value: attr("Comma-separated tags. tags is the same list."),
+    tags: attr("Same list as value.", { control: false }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the field", {
@@ -27,7 +28,7 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-tag-field label="Labels" .tags=${["Draft", "Platform"]}></wk-tag-field>`,
+  render: () => html`<wk-tag-field label="Labels" value="Draft, Platform"></wk-tag-field>`,
 };
 
 export default meta;

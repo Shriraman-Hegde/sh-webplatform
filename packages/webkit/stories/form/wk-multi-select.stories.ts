@@ -15,11 +15,11 @@ const meta: Meta = {
   component: "wk-multi-select",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Chosen labels appear as chips in option order. The list stays open. The posted value is those ids joined by commas.",
+    "Chosen labels appear as chips in option order. The list stays open. value is those ids. A named control posts one entry per id.",
   ),
   argTypes: {
     label: attr("Field label.", { defaultValue: "" }),
-    value: attr("Chosen ids joined by commas, in option order.", { defaultValue: "" }),
+    value: attr("Chosen ids. A comma-separated attribute is split into that list.", { defaultValue: "" }),
     size: sizeArg,
     placement: attr("Side the menu opens toward.", {
       control: "select",

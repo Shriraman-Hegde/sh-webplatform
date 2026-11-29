@@ -1,15 +1,17 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-radio-group.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 
 export type WkRadioOption = { value: string; label: string };
 
-export class WkRadioGroup extends WkElement {
+const RADIO_INPUT_NAME = "wk-radio";
+
+export class WkRadioGroup extends WkFormElement {
   static properties = {
     label: { type: String },
-    name: { type: String },
+    name: { type: String, reflect: true },
     value: { type: String },
     disabled: { type: Boolean, reflect: true },
     options: { attribute: false },
@@ -24,14 +26,18 @@ export class WkRadioGroup extends WkElement {
   constructor() {
     super();
     this.label = "";
-    this.name = "wk-radio";
+    this.name = "";
     this.value = "";
     this.disabled = false;
     this.options = [];
   }
 
+  protected override formValue(): string | null {
+    return this.value === "" ? null : this.value;
+  }
+
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
 
@@ -56,7 +62,7 @@ export class WkRadioGroup extends WkElement {
             <label>
               <input
                 type="radio"
-                name=${this.name}
+                name=${RADIO_INPUT_NAME}
                 value=${opt.value}
                 .checked=${opt.value === this.value}
                 ?disabled=${this.disabled}

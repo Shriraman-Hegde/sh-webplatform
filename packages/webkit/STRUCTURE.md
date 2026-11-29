@@ -85,7 +85,7 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 | Attribute | Role |
 |-----------|------|
-| `name` | Form name. `wk-pin-field` submits one value. `wk-tag-field` submits the tags joined by commas. `wk-multi-select` submits the chosen option ids joined by commas, in option order. |
+| `name` | Form name, reflected onto the element. These controls are form-associated, so a native `<form>` submits the value, resets the control, and honors `required` and `error`. `wk-tag-field` and `wk-multi-select` submit one entry per id. |
 | `size` | `sm`, `md`, or `lg`. Sets the control height through the bootstrap tokens. |
 | `hint` | Helper text under the control |
 | `message` | Status or error text under the hint |
@@ -98,7 +98,9 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 `wk-date-field` keeps `value` as `YYYY-MM-DD`. The calendar icon sits inside the field (`icon-position` is `start` or `end`, default `end`) and opens `wk-calendar` in a popover (`part=picker`). On the calendar, single arrows move a month, double arrows move a year, and the month and year labels open lists so you can jump. `wk-calendar` is also a standalone month grid.
 
-`wk-password-field` uses `eye` and `eye-off`. `wk-search-field` uses `search`. `wk-date-field` uses `calendar`. The calendar’s year step uses `chevrons-left` and `chevrons-right`. Those SVGs live in `@sh-webplatform/icons`. The same glyphs are also in `src/icons/app-icons.ts` so the kit still draws them before that package is installed again.
+`wk-password-field` uses `eye` and `eye-off`. `wk-search-field` uses `search`. `wk-date-field` uses `calendar`. The calendar’s year step uses `chevrons-left` and `chevrons-right`. `search` comes from `@sh-webplatform/icons`. The other glyphs above stay in `src/icons/app-icons.ts` until that package's build includes them. A shared name always uses the package.
+
+Tags stay `wk-*`. `defineElement` is the shared loader: the first registration wins, and a second copy of the kit on the same page does not call `customElements.define` again.
 
 ## Elements
 

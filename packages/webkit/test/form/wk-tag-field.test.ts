@@ -10,8 +10,27 @@ describe("wk-tag-field", () => {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     await el.updateComplete;
     expect(el.tags).to.deep.equal(["Draft"]);
+    expect(el.value).to.deep.equal(["Draft"]);
     (el.shadowRoot?.querySelector("button") as HTMLButtonElement).click();
     await el.updateComplete;
     expect(el.tags).to.deep.equal([]);
+    expect(el.value).to.deep.equal([]);
+  });
+
+  it("injects tags through value", async () => {
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <wk-tag-field name="labels" value="a, b"></wk-tag-field>
+      </form>
+    `);
+    const el = form.querySelector("wk-tag-field") as WkTagField;
+    await el.updateComplete;
+    expect(el.value).to.deep.equal(["a", "b"]);
+    expect(el.tags).to.deep.equal(["a", "b"]);
+    expect([...new FormData(form).getAll("labels")]).to.deep.equal(["a", "b"]);
+    el.value = ["c"];
+    await el.updateComplete;
+    expect(el.tags).to.deep.equal(["c"]);
+    expect([...new FormData(form).getAll("labels")]).to.deep.equal(["c"]);
   });
 });

@@ -12,6 +12,7 @@ export {
   WEBKIT_MODES,
   type WebkitMode,
 } from "./mode.js";
+export { themeRoot, type ThemeRoot } from "./root.js";
 export {
   applyMotion,
   getMotion,

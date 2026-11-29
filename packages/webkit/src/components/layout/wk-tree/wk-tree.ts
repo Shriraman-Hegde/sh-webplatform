@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-tree.css";
-import { WkElement } from "../../../base/index.js";
+import { idList, WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -12,11 +12,20 @@ export class WkTree extends WkElement {
     label: { type: String },
     nodes: { attribute: false },
     expanded: { attribute: false },
+    value: { type: String },
   };
 
   declare label: string;
   declare nodes: WkTreeNode[];
   declare expanded: string[];
+
+  get value(): string[] {
+    return [...this.expanded];
+  }
+
+  set value(next: string[] | string) {
+    this.expanded = idList(next);
+  }
 
   constructor() {
     super();

@@ -76,11 +76,6 @@ export const appIcons = {
       svg`<rect x="5" y="11" width="14" height="10" rx="2"></rect>
         <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>`,
     ),
-  search: () =>
-    glyph(
-      svg`<circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>`,
-    ),
   refresh: () =>
     glyph(
       svg`<path d="M21 12a9 9 0 1 1-2.6-6.3L21 8"></path>

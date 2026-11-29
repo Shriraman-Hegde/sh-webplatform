@@ -19,7 +19,8 @@ const meta: Meta = {
       defaultValue: "false",
       type: "boolean",
     }),
-    files: attr("Property: { name, size, type }[]", { control: false }),
+    value: attr("Property: File[]. A named control posts these files.", { control: false }),
+    files: attr("Property: { name, size, type }[] for the current value", { control: false }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the drop zone", {

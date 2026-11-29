@@ -12,6 +12,7 @@ const meta: Meta = {
   argTypes: {
     label: attr("Switch label.", { defaultValue: "" }),
     name: attr("Native name attribute.", { defaultValue: "" }),
+    value: attr("Submitted when on.", { defaultValue: "on" }),
     checked: attr("On/off state.", {
       control: "boolean",
       defaultValue: "false",
@@ -22,6 +23,7 @@ const meta: Meta = {
   args: {
     label: "Email notifications",
     name: "notify",
+    value: "on",
     checked: true,
     disabled: false,
   },
@@ -29,6 +31,7 @@ const meta: Meta = {
     <wk-switch
       label=${args.label}
       name=${args.name}
+      value=${args.value}
       .checked=${args.checked}
       ?disabled=${args.disabled}
     ></wk-switch>

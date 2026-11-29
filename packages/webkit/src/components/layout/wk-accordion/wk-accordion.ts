@@ -1,7 +1,7 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-accordion.css";
-import { WkElement } from "../../../base/index.js";
+import { idList, WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -11,12 +11,21 @@ export class WkAccordion extends WkElement {
   static properties = {
     items: { attribute: false },
     openIds: { attribute: false },
+    value: { type: String },
     multiple: { type: Boolean, reflect: true },
   };
 
   declare items: WkAccordionItem[];
   declare openIds: string[];
   declare multiple: boolean;
+
+  get value(): string[] {
+    return [...this.openIds];
+  }
+
+  set value(next: string[] | string) {
+    this.openIds = idList(next);
+  }
 
   constructor() {
     super();

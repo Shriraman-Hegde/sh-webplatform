@@ -1,6 +1,7 @@
 import { expect, fixture, html } from "@open-wc/testing";
 import { iconRegistry } from "@sh-webplatform/icons";
 import { bootstrapWebkit } from "../../src/bootstrap.js";
+import { setIconLibrary } from "../../src/context/icons.js";
 import { defaultIconLibrary } from "../../src/boot-icons.js";
 import "../../src/components/layout/wk-icon/index.js";
 import type { WkIcon } from "../../src/components/layout/wk-icon/index.js";
@@ -38,5 +39,15 @@ describe("wk-icon", () => {
     );
     const svg = el.shadowRoot?.querySelector("svg") as SVGElement;
     expect(getComputedStyle(svg).stroke).to.equal("rgb(180, 40, 40)");
+  });
+
+  it("redraws when the icon library is set after render", async () => {
+    setIconLibrary({ get: () => undefined });
+    const el = await fixture<WkIcon>(html`<wk-icon name="check"></wk-icon>`);
+    expect(el.shadowRoot?.querySelector("svg")).to.equal(null);
+    setIconLibrary(iconRegistry);
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector("svg")).to.exist;
+    setIconLibrary(defaultIconLibrary);
   });
 });

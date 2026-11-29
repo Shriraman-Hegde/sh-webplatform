@@ -8,10 +8,21 @@ export class WkPagination extends WkElement {
   static properties = {
     page: { type: Number, reflect: true },
     pages: { type: Number, reflect: true },
+    value: { type: Number },
   };
 
   declare page: number;
   declare pages: number;
+
+  get value(): number {
+    return this.page;
+  }
+
+  set value(next: number) {
+    const page = Number(next);
+    if (!Number.isFinite(page) || page === this.page) return;
+    this.page = page;
+  }
 
   constructor() {
     super();

@@ -1,3 +1,5 @@
+import { themeRoot, type ThemeRoot } from "./root.js";
+
 /** Day / night surface mode (independent of look theme). */
 export const WEBKIT_MODES = ["day", "night"] as const;
 export type WebkitMode = (typeof WEBKIT_MODES)[number];
@@ -14,24 +16,15 @@ export function normalizeMode(value: string | null | undefined): WebkitMode {
 
 export function applyMode(
   mode: string | null | undefined,
-  root: ParentNode & { documentElement?: HTMLElement } = document,
+  root: ThemeRoot = document,
 ): WebkitMode {
   const next = normalizeMode(mode);
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
+  const el = themeRoot(root);
   el.setAttribute("data-mode", next);
   el.style.colorScheme = next === "night" ? "dark" : "light";
   return next;
 }
 
-export function getMode(
-  root: ParentNode & { documentElement?: HTMLElement } = document,
-): WebkitMode {
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
-  return normalizeMode(el.getAttribute("data-mode"));
+export function getMode(root: ThemeRoot = document): WebkitMode {
+  return normalizeMode(themeRoot(root).getAttribute("data-mode"));
 }

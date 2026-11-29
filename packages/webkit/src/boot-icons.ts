@@ -12,12 +12,12 @@ export const webkitIconNames: readonly string[] = [
 
 /**
  * Default icon library for demo, Storybook, and the sample app.
- * App glyphs win when a name also exists in `@sh-webplatform/icons`.
+ * `@sh-webplatform/icons` wins. `appIcons` only supplies names that package does not.
  */
 export const defaultIconLibrary: IconLibrary = {
   names: webkitIconNames,
   get(name) {
-    const extra = name in appIcons ? appIcons[name as keyof typeof appIcons] : undefined;
-    return extra ? extra() : iconRegistry.get(name);
+    const extra = appIcons[name as keyof typeof appIcons];
+    return iconRegistry.get(name) ?? extra?.();
   },
 };

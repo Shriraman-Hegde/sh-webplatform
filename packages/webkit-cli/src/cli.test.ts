@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { execute, type Io } from "./execute.ts";
+import { iconSource } from "./icons.ts";
 
 function run(argv: string[]) {
   let stdout = "";
@@ -71,7 +72,7 @@ describe("wk", () => {
 
     const calendar = run(["icon", "get", "calendar", "--json"]);
     const body = JSON.parse(calendar.stdout) as { source: string; example: string };
-    assert.equal(body.source, "app");
+    assert.equal(body.source, iconSource("calendar"));
     assert.equal(body.example, `<wk-icon name="calendar"></wk-icon>`);
 
     const check = run(["icon", "get", "check"]);

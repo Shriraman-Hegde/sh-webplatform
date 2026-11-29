@@ -4,19 +4,13 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "MCP server for looking up wk-* components, icons, and theme setup",
-  "author": "mcp-use",
   "license": "MIT",
-  "homepage": "https://github.com/mcp-use/mcp-use",
+  "homepage": "https://github.com/Shriraman-Hegde/sh-webplatform",
   "keywords": [
     "mcp",
-    "mcp-server",
-    "chatgpt plugins",
-    "claude connector",
-    "mcp-app",
-    "mcp-use",
-    "manufact"
+    "webkit"
   ],
   "scripts": {
     "build": "mcp-use build",
@@ -26,6 +20,7 @@
     "typecheck": "mcp-use typecheck"
   },
   "dependencies": {
+    "@sh-webplatform/icons": "github:Shriraman-Hegde/sh-webplatform-icons#main",
     "mcp-use": "2.12.10",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

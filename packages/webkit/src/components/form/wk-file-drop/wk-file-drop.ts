@@ -2,18 +2,19 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-file-drop.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
 export type WkFileInfo = { name: string; size: number; type: string };
 
-export class WkFileDrop extends WkElement {
+export class WkFileDrop extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
     accept: { type: String },
     multiple: { type: Boolean, reflect: true },
+    value: { attribute: false },
     files: { attribute: false },
   };
 
@@ -28,16 +29,37 @@ export class WkFileDrop extends WkElement {
   declare multiple: boolean;
   declare files: WkFileInfo[];
 
+  #blobs: File[] = [];
+
   constructor() {
     super();
     initFieldChrome(this);
     this.label = "Drop files";
     this.accept = "";
     this.multiple = false;
-    this.files = [];
+    this.value = [];
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  get value(): File[] {
+    return [...this.#blobs];
+  }
+
+  set value(next: File[] | FileList | null) {
+    this.#commit(next == null ? [] : [...next], false);
+  }
+
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
+
+  protected override formResetKeys(): readonly string[] {
+    return ["value"];
+  }
+
+  protected override formValue() {
+    if (!this.name || !this.#blobs.length) return null;
+    const data = new FormData();
+    for (const file of this.#blobs) data.append(this.name, file);
+    return data;
+  }
 
   private accepted(file: File): boolean {
     const rules = this.accept.split(",").map((rule) => rule.trim().toLowerCase()).filter(Boolean);
@@ -51,19 +73,23 @@ export class WkFileDrop extends WkElement {
     });
   }
 
-  private take(list: FileList | null): void {
-    if (this.disabled) return;
-    const files = [...(list ?? [])]
-      .filter((file) => this.accepted(file))
-      .map((file) => ({ name: file.name, size: file.size, type: file.type }));
-    this.files = this.multiple ? files : files.slice(0, 1);
+  #commit(list: readonly File[], notify: boolean): void {
+    const accepted = list.filter((file) => file instanceof File && this.accepted(file));
+    this.#blobs = this.multiple ? accepted : accepted.slice(0, 1);
+    this.files = this.#blobs.map((file) => ({ name: file.name, size: file.size, type: file.type }));
+    if (!notify) return;
     this.dispatchEvent(
       new CustomEvent("wk-change", {
-        detail: { files: this.files },
+        detail: { files: this.files, value: [...this.#blobs] },
         bubbles: true,
         composed: true,
       }),
     );
+  }
+
+  private take(list: FileList | null): void {
+    if (this.disabled) return;
+    this.#commit([...(list ?? [])], true);
   }
 
   render() {
