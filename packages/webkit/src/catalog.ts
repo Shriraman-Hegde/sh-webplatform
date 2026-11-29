@@ -82,12 +82,12 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-multi-select",
-    summary: "Several options. Chips show chosen labels in option order. The list stays open. name posts the ids joined by commas. wk-change detail is { value, values }.",
+    summary: "Several options. Chips show chosen labels in option order. The list stays open. value is the chosen ids. A named control posts one entry per id. wk-change detail is { value, values }.",
     example: `<wk-multi-select label="People" name="people" placement="bottom" hoist></wk-multi-select>`,
     attributes: [
       { name: "label", description: "Field label" },
       { name: "name", description: "Form name" },
-      { name: "value", description: "Chosen ids joined by commas, in option order" },
+      { name: "value", description: "Property: chosen ids in option order. The attribute is a comma-separated list." },
       { name: "options", description: "Property: { value, label, icon? }[]" },
       { name: "placement", description: "bottom | top | start | end" },
       { name: "hoist", description: "Paint the menu on the top layer" },
@@ -570,7 +570,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-tag-field",
-    summary: "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. name submits the tags joined by commas.",
+    summary: "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. A named control posts one entry per tag.",
     example: `<wk-tag-field label="Labels" name="labels"></wk-tag-field>`,
     attributes: [
       { name: "label", description: "Field label" },
@@ -862,6 +862,13 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "rows", description: "Property: { id?, uuid?, detail?, rows?, grid?, [column]: string }[]. The row element gets data-wk-row. A uuid already on the row is reused, and the grid does not add one to the object. rows is a child list only when it is an array, and grid is a nested grid only when it has columns and rows. String columns with those names stay cells." },
     ],
     events: ["wk-sort", "wk-filter", "wk-columns", "wk-page", "wk-select", "wk-expand", "wk-rows", "wk-inner"],
+  },
+  {
+    tag: "wk-workbench",
+    summary: "Storybook composition of the kit. Not a control an app page should copy into a form.",
+    example: `<wk-workbench></wk-workbench>`,
+    attributes: [],
+    events: [],
   },
 ];
 

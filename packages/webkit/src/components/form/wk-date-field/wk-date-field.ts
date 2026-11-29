@@ -2,7 +2,7 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-date-field.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 import "../../layout/wk-calendar/index.js";
@@ -15,7 +15,7 @@ function parseDate(value: string): { year: number; month: number } | null {
   return { year: Number(match[1]), month: Number(match[2]) - 1 };
 }
 
-export class WkDateField extends WkElement {
+export class WkDateField extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -54,21 +54,21 @@ export class WkDateField extends WkElement {
     }
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private panel?: HTMLElement;
+
+  #overlay?: OverlayWatch;
 
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("pointerdown", this.onDocPointer);
-    window.addEventListener("resize", this.onReposition);
-    window.addEventListener("scroll", this.onReposition, true);
+    this.#overlay = watchOverlay(this.onReposition, () => this.open);
   }
 
   override disconnectedCallback(): void {
     document.removeEventListener("pointerdown", this.onDocPointer);
-    window.removeEventListener("resize", this.onReposition);
-    window.removeEventListener("scroll", this.onReposition, true);
+    this.#overlay?.stop();
     super.disconnectedCallback();
   }
 
@@ -96,6 +96,7 @@ export class WkDateField extends WkElement {
       if (calendar) calendar.view = "days";
     }
     if (changed.has("value") || (changed.has("open") && this.open)) this.syncCalendar();
+    this.#overlay?.sync();
   }
 
   private onDocPointer = (event: Event): void => {

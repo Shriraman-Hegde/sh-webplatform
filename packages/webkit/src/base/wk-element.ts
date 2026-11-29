@@ -22,6 +22,20 @@ export class WkElement extends LitElement {
     subscribe: true,
   });
 
+  #onIcons = (): void => {
+    this.requestUpdate();
+  };
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("wk-icons", this.#onIcons);
+  }
+
+  override disconnectedCallback(): void {
+    document.removeEventListener("wk-icons", this.#onIcons);
+    super.disconnectedCallback();
+  }
+
   /** Prefer Lit context from a host provider; fall back to boot-time default. */
   protected get icons(): IconLibrary {
     return this.#icons.value ?? getIconLibrary();

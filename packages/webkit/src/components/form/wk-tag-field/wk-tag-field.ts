@@ -2,12 +2,12 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-tag-field.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { listedFormValue, WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
-export class WkTagField extends WkElement {
+export class WkTagField extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -31,7 +31,15 @@ export class WkTagField extends WkElement {
     this.tags = [];
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
+
+  protected override formResetKeys(): readonly string[] {
+    return ["tags"];
+  }
+
+  protected override formValue() {
+    return listedFormValue(this.name, this.tags);
+  }
 
   private emit(): void {
     this.dispatchEvent(new CustomEvent("wk-change", { detail: { tags: [...this.tags] }, bubbles: true, composed: true }));

@@ -1,3 +1,5 @@
+import { themeRoot, type ThemeRoot } from "./root.js";
+
 /** Motion preference for kit animations / transitions. */
 export type WebkitMotion = "on" | "off" | "system";
 
@@ -14,23 +16,13 @@ export function normalizeMotion(
 
 export function applyMotion(
   motion: string | null | undefined,
-  root: ParentNode & { documentElement?: HTMLElement } = document,
+  root: ThemeRoot = document,
 ): WebkitMotion {
   const next = normalizeMotion(motion);
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
-  el.setAttribute("data-motion", next);
+  themeRoot(root).setAttribute("data-motion", next);
   return next;
 }
 
-export function getMotion(
-  root: ParentNode & { documentElement?: HTMLElement } = document,
-): WebkitMotion {
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
-  return normalizeMotion(el.getAttribute("data-motion"));
+export function getMotion(root: ThemeRoot = document): WebkitMotion {
+  return normalizeMotion(themeRoot(root).getAttribute("data-motion"));
 }

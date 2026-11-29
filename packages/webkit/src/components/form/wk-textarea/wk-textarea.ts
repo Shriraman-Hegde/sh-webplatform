@@ -1,7 +1,7 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-textarea.css";
-import { safeHref, WkElement } from "../../../base/index.js";
+import { safeHref, WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 
@@ -41,10 +41,10 @@ function sanitizeHtml(raw: string): string {
   return template.innerHTML;
 }
 
-export class WkTextarea extends WkElement {
+export class WkTextarea extends WkFormElement {
   static properties = {
     label: { type: String },
-    name: { type: String },
+    name: { type: String, reflect: true },
     value: { type: String },
     rows: { type: Number },
     disabled: { type: Boolean, reflect: true },
@@ -86,7 +86,7 @@ export class WkTextarea extends WkElement {
   }
 
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
 

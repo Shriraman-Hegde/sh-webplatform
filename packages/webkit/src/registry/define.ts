@@ -1,6 +1,7 @@
 /**
- * Define a custom element once (host-owned registry).
- * Safe for repeated imports / HMR / dual entry paths.
+ * Shared loader for `wk-*` tags.
+ * The first registration wins. A second copy of the kit on the same page
+ * does not call `customElements.define` again, so it does not throw.
  */
 export function defineElement(
   tagName: string,

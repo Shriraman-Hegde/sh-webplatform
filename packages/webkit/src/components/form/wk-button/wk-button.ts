@@ -1,11 +1,11 @@
 import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-button.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 
-export class WkButton extends WkElement {
+export class WkButton extends WkFormElement {
   static shadowRootOptions = { mode: "open" as const, delegatesFocus: true };
 
   static properties = {
@@ -17,6 +17,8 @@ export class WkButton extends WkElement {
     iconPosition: { type: String, attribute: "icon-position", reflect: true },
     iconOnly: { type: Boolean, attribute: "icon-only", reflect: true },
     animated: { type: Boolean, reflect: true },
+    type: { type: String, reflect: true },
+    name: { type: String, reflect: true },
   };
 
   declare disabled: boolean;
@@ -27,6 +29,8 @@ export class WkButton extends WkElement {
   declare iconPosition: "start" | "end";
   declare iconOnly: boolean;
   declare animated: boolean;
+  declare type: "button" | "submit" | "reset";
+  declare name: string;
 
   constructor() {
     super();
@@ -38,10 +42,26 @@ export class WkButton extends WkElement {
     this.iconPosition = "start";
     this.iconOnly = false;
     this.animated = true;
+    this.type = "button";
+    this.name = "";
+  }
+
+  protected override formResetKeys(): readonly string[] {
+    return [];
+  }
+
+  protected override formValue() {
+    return null;
+  }
+
+  private onPress(): void {
+    if (this.disabled || this.loading) return;
+    if (this.type === "submit") this.internals.form?.requestSubmit();
+    if (this.type === "reset") this.internals.form?.reset();
   }
 
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
 
@@ -65,6 +85,7 @@ export class WkButton extends WkElement {
         part="control"
         ?disabled=${this.disabled || this.loading}
         type="button"
+        @click=${this.onPress}
         aria-label=${this.iconOnly ? iconName || "Button" : nothing}
       >
         ${this.loading ? html`<span class="ring" aria-hidden="true"></span>` : null}

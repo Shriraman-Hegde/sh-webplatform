@@ -30,7 +30,7 @@ describe("wk-multi-select", () => {
       <wk-multi-select label="People" .options=${people}></wk-multi-select>
     `);
     expect(labels(el)).to.deep.equal([]);
-    expect(el.value).to.equal("");
+    expect(el.value).to.deep.equal([]);
     expect(trigger(el).textContent?.trim()).to.equal("");
   });
 
@@ -39,14 +39,14 @@ describe("wk-multi-select", () => {
       <wk-multi-select label="People" value="l,a" .options=${people}></wk-multi-select>
     `);
     expect(labels(el)).to.deep.equal(["Ada", "Lin"]);
-    expect(el.value).to.equal("a,l");
+    expect(el.value).to.deep.equal(["a", "l"]);
   });
 
   it("keeps a value assigned before options exist", async () => {
     const el = await fixture<WkMultiSelect>(html`
       <wk-multi-select label="People" value="a,g"></wk-multi-select>
     `);
-    expect(el.value).to.equal("a,g");
+    expect(el.value).to.deep.equal(["a", "g"]);
     expect(labels(el)).to.deep.equal([]);
     let notices = 0;
     el.addEventListener("wk-change", () => {
@@ -54,7 +54,7 @@ describe("wk-multi-select", () => {
     });
     el.options = people;
     await el.updateComplete;
-    expect(el.value).to.equal("a,g");
+    expect(el.value).to.deep.equal(["a", "g"]);
     expect(labels(el)).to.deep.equal(["Ada", "Grace"]);
     expect(notices).to.equal(0);
   });
@@ -64,19 +64,17 @@ describe("wk-multi-select", () => {
       <wk-multi-select label="People" value="a,missing,a" .options=${people}></wk-multi-select>
     `);
     expect(labels(el)).to.deep.equal(["Ada"]);
-    expect(el.value).to.equal("a");
+    expect(el.value).to.deep.equal(["a"]);
   });
 
-  it("posts the joined ids only when name is set", async () => {
+  it("posts each id when name is set", async () => {
+    const form = document.createElement("form");
     const named = await fixture<WkMultiSelect>(html`
-      <wk-multi-select label="People" name="team" value="a" .options=${people}></wk-multi-select>
+      <wk-multi-select label="People" name="team" value="a,l" .options=${people}></wk-multi-select>
     `);
-    const input = named.shadowRoot!.querySelector("input[type=hidden]") as HTMLInputElement;
-    expect(input.value).to.equal("a");
-    const unnamed = await fixture<WkMultiSelect>(html`
-      <wk-multi-select label="People" value="a" .options=${people}></wk-multi-select>
-    `);
-    expect(unnamed.shadowRoot!.querySelector("input[type=hidden]")).to.equal(null);
+    form.append(named);
+    await named.updateComplete;
+    expect([...new FormData(form).getAll("team")]).to.deep.equal(["a", "l"]);
   });
 
   it("shows an option icon in the list and not on the chip", async () => {
@@ -103,12 +101,12 @@ describe("wk-multi-select", () => {
     optionAt(el, 0).click();
     await el.updateComplete;
     expect(labels(el)).to.deep.equal(["Ada", "Lin"]);
-    expect(el.value).to.equal("a,l");
+    expect(el.value).to.deep.equal(["a", "l"]);
     expect(el.open).to.equal(true);
     optionAt(el, 0).click();
     await el.updateComplete;
     expect(labels(el)).to.deep.equal(["Lin"]);
-    expect(el.value).to.equal("l");
+    expect(el.value).to.deep.equal(["l"]);
     expect(el.open).to.equal(true);
   });
 
@@ -121,17 +119,17 @@ describe("wk-multi-select", () => {
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     await el.updateComplete;
     expect(el.open).to.equal(false);
-    expect(el.value).to.equal("a,l");
+    expect(el.value).to.deep.equal(["a", "l"]);
     trigger(el).click();
     await el.updateComplete;
     el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
     await el.updateComplete;
     expect(el.open).to.equal(true);
-    expect(el.value).to.equal("a,l");
+    expect(el.value).to.deep.equal(["a", "l"]);
     keydown(el, "Escape");
     await el.updateComplete;
     expect(el.open).to.equal(false);
-    expect(el.value).to.equal("a,l");
+    expect(el.value).to.deep.equal(["a", "l"]);
     trigger(el).click();
     await el.updateComplete;
     trigger(el).click();
@@ -144,8 +142,8 @@ describe("wk-multi-select", () => {
     const el = await fixture<WkMultiSelect>(html`
       <wk-multi-select label="People" value="a" .options=${people}></wk-multi-select>
     `);
-    const notices: Array<{ value: string; values: string[] }> = [];
-    el.addEventListener("wk-change", ((event: CustomEvent<{ value: string; values: string[] }>) => {
+    const notices: Array<{ value: string[]; values: string[] }> = [];
+    el.addEventListener("wk-change", ((event: CustomEvent<{ value: string[]; values: string[] }>) => {
       notices.push(event.detail);
     }) as EventListener);
     el.value = "a";
@@ -155,10 +153,10 @@ describe("wk-multi-select", () => {
     await el.updateComplete;
     optionAt(el, 1).click();
     await el.updateComplete;
-    expect(notices).to.deep.equal([{ value: "a,g", values: ["a", "g"] }]);
+    expect(notices).to.deep.equal([{ value: ["a", "g"], values: ["a", "g"] }]);
     optionAt(el, 0).click();
     await el.updateComplete;
-    expect(notices[1]).to.deep.equal({ value: "g", values: ["g"] });
+    expect(notices[1]).to.deep.equal({ value: ["g"], values: ["g"] });
   });
 
   it("toggles with Enter and Space only while the list is open", async () => {
@@ -167,14 +165,14 @@ describe("wk-multi-select", () => {
     `);
     keydown(trigger(el), "Enter");
     await el.updateComplete;
-    expect(el.value).to.equal("");
+    expect(el.value).to.deep.equal([]);
     trigger(el).click();
     await el.updateComplete;
     keydown(trigger(el), "ArrowDown");
     await el.updateComplete;
     keydown(trigger(el), " ");
     await el.updateComplete;
-    expect(el.value).to.equal("g");
+    expect(el.value).to.deep.equal(["g"]);
     expect(el.open).to.equal(true);
     expect(optionAt(el, 1).getAttribute("aria-selected")).to.equal("true");
     expect(optionAt(el, 0).hasAttribute("data-active")).to.equal(false);
@@ -233,10 +231,10 @@ describe("wk-multi-select", () => {
     keydown(trigger(el), "Backspace");
     await el.updateComplete;
     expect(labels(el)).to.deep.equal(["Grace"]);
-    expect(el.value).to.equal("g");
+    expect(el.value).to.deep.equal(["g"]);
     keydown(trigger(el), "Backspace");
     await el.updateComplete;
-    expect(el.value).to.equal("");
+    expect(el.value).to.deep.equal([]);
     let notices = 0;
     el.addEventListener("wk-change", () => {
       notices += 1;
@@ -250,7 +248,7 @@ describe("wk-multi-select", () => {
     const el = await fixture<WkMultiSelect>(html`
       <wk-multi-select label="People" value="a,g"></wk-multi-select>
     `);
-    expect(el.value).to.equal("a,g");
+    expect(el.value).to.deep.equal(["a", "g"]);
     expect(labels(el)).to.deep.equal([]);
     let notices = 0;
     el.addEventListener("wk-change", () => {
@@ -258,7 +256,7 @@ describe("wk-multi-select", () => {
     });
     keydown(trigger(el), "Backspace");
     await el.updateComplete;
-    expect(el.value).to.equal("a,g");
+    expect(el.value).to.deep.equal(["a", "g"]);
     expect(notices).to.equal(0);
     el.options = people;
     await el.updateComplete;
@@ -266,7 +264,7 @@ describe("wk-multi-select", () => {
     keydown(trigger(el), "Backspace");
     await el.updateComplete;
     expect(labels(el)).to.deep.equal(["Ada"]);
-    expect(el.value).to.equal("a");
+    expect(el.value).to.deep.equal(["a"]);
   });
 
   it("removes a chip without changing whether the list is open", async () => {
@@ -275,21 +273,21 @@ describe("wk-multi-select", () => {
     `);
     trigger(el).click();
     await el.updateComplete;
-    const notices: string[] = [];
-    el.addEventListener("wk-change", ((event: CustomEvent<{ value: string }>) => {
+    const notices: string[][] = [];
+    el.addEventListener("wk-change", ((event: CustomEvent<{ value: string[] }>) => {
       notices.push(event.detail.value);
     }) as EventListener);
     const remove = el.shadowRoot!.querySelectorAll(".tag button")[1] as HTMLButtonElement;
     remove.click();
     await el.updateComplete;
-    expect(el.value).to.equal("g");
+    expect(el.value).to.deep.equal(["g"]);
     expect(el.open).to.equal(true);
-    expect(notices).to.deep.equal(["g"]);
+    expect(notices).to.deep.equal([["g"]]);
     el.open = false;
     await el.updateComplete;
     (el.shadowRoot!.querySelector(".tag button") as HTMLButtonElement).click();
     await el.updateComplete;
-    expect(el.value).to.equal("");
+    expect(el.value).to.deep.equal([]);
     expect(el.open).to.equal(false);
   });
 
@@ -301,7 +299,7 @@ describe("wk-multi-select", () => {
     remove.focus();
     keydown(remove, "Backspace");
     await el.updateComplete;
-    expect(el.value).to.equal("g,l");
+    expect(el.value).to.deep.equal(["g", "l"]);
   });
 
   it("refuses edits while disabled and closes an open list", async () => {
@@ -318,7 +316,7 @@ describe("wk-multi-select", () => {
     keydown(trigger(el), "Backspace");
     keydown(trigger(el), "ArrowDown");
     await el.updateComplete;
-    expect(el.value).to.equal("a");
+    expect(el.value).to.deep.equal(["a"]);
     expect(labels(el)).to.deep.equal(["Ada"]);
     expect(trigger(el).disabled).to.equal(true);
     expect((el.shadowRoot!.querySelector(".tag button") as HTMLButtonElement).disabled).to.equal(true);

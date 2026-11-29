@@ -2,11 +2,11 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-number-field.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
-export class WkNumberField extends WkElement {
+export class WkNumberField extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -38,7 +38,7 @@ export class WkNumberField extends WkElement {
     this.step = 1;
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private snap(next: number): number {
     const step = this.step;

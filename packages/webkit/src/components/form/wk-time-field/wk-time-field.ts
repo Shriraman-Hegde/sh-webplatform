@@ -2,11 +2,11 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-time-field.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
-export class WkTimeField extends WkElement {
+export class WkTimeField extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -29,7 +29,7 @@ export class WkTimeField extends WkElement {
     this.value = "";
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private commit(event: Event): void {
     this.value = (event.target as HTMLInputElement).value;

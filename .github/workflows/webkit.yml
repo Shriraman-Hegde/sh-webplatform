@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install
+      - run: pnpm --filter webkit-mcp typecheck
+      - run: pnpm --filter webkit-mcp build
       - run: pnpm --filter @sh-webplatform/webkit-cli typecheck
       - run: pnpm --filter @sh-webplatform/webkit-cli test
       - name: Install Playwright Chromium

@@ -1,13 +1,13 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-switch.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 
-export class WkSwitch extends WkElement {
+export class WkSwitch extends WkFormElement {
   static properties = {
     label: { type: String },
-    name: { type: String },
+    name: { type: String, reflect: true },
     checked: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
   };
@@ -26,9 +26,13 @@ export class WkSwitch extends WkElement {
   }
 
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
+
+  protected override formResetKeys(): readonly string[] {
+    return ["checked"];
+  }
 
   private onChange(e: Event) {
     this.checked = (e.target as HTMLInputElement).checked;

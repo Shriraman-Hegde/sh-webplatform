@@ -1,6 +1,6 @@
 import { MCPServer } from "mcp-use";
 import { z } from "zod";
-import { webkitIconNames } from "../webkit/src/boot-icons.js";
+import { webkitIconNames } from "./icon-names.js";
 import { componentCatalog, themeGuide } from "../webkit/src/catalog.js";
 
 const server = new MCPServer({

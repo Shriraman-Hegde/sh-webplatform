@@ -2,13 +2,13 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-file-drop.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
 export type WkFileInfo = { name: string; size: number; type: string };
 
-export class WkFileDrop extends WkElement {
+export class WkFileDrop extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -28,6 +28,8 @@ export class WkFileDrop extends WkElement {
   declare multiple: boolean;
   declare files: WkFileInfo[];
 
+  #blobs: File[] = [];
+
   constructor() {
     super();
     initFieldChrome(this);
@@ -37,7 +39,24 @@ export class WkFileDrop extends WkElement {
     this.files = [];
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
+
+  protected override formResetKeys(): readonly string[] {
+    return ["files"];
+  }
+
+  protected override formValue() {
+    if (!this.#blobs.length) return null;
+    const data = new FormData();
+    const key = this.name || "file";
+    for (const file of this.#blobs) data.append(key, file);
+    return data;
+  }
+
+  override formResetCallback(): void {
+    this.#blobs = [];
+    super.formResetCallback();
+  }
 
   private accepted(file: File): boolean {
     const rules = this.accept.split(",").map((rule) => rule.trim().toLowerCase()).filter(Boolean);
@@ -53,10 +72,9 @@ export class WkFileDrop extends WkElement {
 
   private take(list: FileList | null): void {
     if (this.disabled) return;
-    const files = [...(list ?? [])]
-      .filter((file) => this.accepted(file))
-      .map((file) => ({ name: file.name, size: file.size, type: file.type }));
-    this.files = this.multiple ? files : files.slice(0, 1);
+    const accepted = [...(list ?? [])].filter((file) => this.accepted(file));
+    this.#blobs = this.multiple ? accepted : accepted.slice(0, 1);
+    this.files = this.#blobs.map((file) => ({ name: file.name, size: file.size, type: file.type }));
     this.dispatchEvent(
       new CustomEvent("wk-change", {
         detail: { files: this.files },

@@ -1,15 +1,15 @@
 import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-radio-group.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 
 export type WkRadioOption = { value: string; label: string };
 
-export class WkRadioGroup extends WkElement {
+export class WkRadioGroup extends WkFormElement {
   static properties = {
     label: { type: String },
-    name: { type: String },
+    name: { type: String, reflect: true },
     value: { type: String },
     disabled: { type: Boolean, reflect: true },
     options: { attribute: false },
@@ -31,7 +31,7 @@ export class WkRadioGroup extends WkElement {
   }
 
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
 

@@ -8,7 +8,7 @@ const meta: Meta = {
   component: "wk-tag-field",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. name submits the tags joined by commas.",
+    "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. A named control posts one entry per tag.",
   ),
   argTypes: {
     label: attr("Field label"),

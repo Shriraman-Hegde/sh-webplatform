@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 
 export const fieldChromeProperties = {
-  name: { type: String },
+  name: { type: String, reflect: true },
   disabled: { type: Boolean, reflect: true },
   error: { type: Boolean, reflect: true },
   size: { type: String, reflect: true },

@@ -1,4 +1,4 @@
-/** App glyph names. `app-icons.ts` provides a template for each one. */
+/** Glyphs the installed icon package does not ship yet. Shared names resolve from that package. */
 export const appIconNames = [
   "calendar",
   "chevrons-left",
@@ -15,7 +15,6 @@ export const appIconNames = [
   "folder",
   "lock",
   "refresh",
-  "search",
   "clock",
   "phone",
 ] as const;

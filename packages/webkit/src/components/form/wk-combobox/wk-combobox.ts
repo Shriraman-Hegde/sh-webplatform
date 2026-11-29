@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-combobox.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
@@ -12,7 +12,7 @@ export type WkComboOption = { value: string; label: string };
 export const WEBKIT_COMBO_PLACEMENTS = ["bottom", "top"] as const;
 export type WkComboPlacement = (typeof WEBKIT_COMBO_PLACEMENTS)[number];
 
-export class WkCombobox extends WkElement {
+export class WkCombobox extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -55,21 +55,21 @@ export class WkCombobox extends WkElement {
     this.activeIndex = 0;
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private list?: HTMLElement;
+
+  #overlay?: OverlayWatch;
 
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("pointerdown", this.onDocPointer);
-    window.addEventListener("resize", this.onReposition);
-    window.addEventListener("scroll", this.onReposition, true);
+    this.#overlay = watchOverlay(this.onReposition, () => this.open);
   }
 
   override disconnectedCallback(): void {
     document.removeEventListener("pointerdown", this.onDocPointer);
-    window.removeEventListener("resize", this.onReposition);
-    window.removeEventListener("scroll", this.onReposition, true);
+    this.#overlay?.stop();
     super.disconnectedCallback();
   }
 
@@ -90,6 +90,7 @@ export class WkCombobox extends WkElement {
     if (changed.has("open") || changed.has("hoist") || changed.has("placement") || changed.has("query")) {
       this.syncList();
     }
+    this.#overlay?.sync();
   }
 
   private onDocPointer = (event: Event): void => {

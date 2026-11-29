@@ -2,11 +2,11 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-color-field.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
-export class WkColorField extends WkElement {
+export class WkColorField extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -29,7 +29,7 @@ export class WkColorField extends WkElement {
     this.value = "#0b6e99";
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private commit(next: string): void {
     this.value = next;

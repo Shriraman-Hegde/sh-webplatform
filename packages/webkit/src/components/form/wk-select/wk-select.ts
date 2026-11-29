@@ -2,7 +2,7 @@ import { html, nothing, type PropertyValues } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-select.css";
 import { createRef, ref } from "lit/directives/ref.js";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../../layout/wk-icon/index.js";
 
@@ -18,10 +18,10 @@ export type WkSelectOption = {
 
 const GAP = 4;
 
-export class WkSelect extends WkElement {
+export class WkSelect extends WkFormElement {
   static properties = {
     label: { type: String },
-    name: { type: String },
+    name: { type: String, reflect: true },
     value: { type: String },
     disabled: { type: Boolean, reflect: true },
     size: { type: String, reflect: true },
@@ -67,21 +67,21 @@ export class WkSelect extends WkElement {
   }
 
   static styles = [
-    WkElement.styles,
+    WkFormElement.styles,
     cssText(wkStyles),
   ];
+
+  #overlay?: OverlayWatch;
 
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener("pointerdown", this.#onDocPointer);
-    window.addEventListener("resize", this.#onReposition);
-    window.addEventListener("scroll", this.#onReposition, true);
+    this.#overlay = watchOverlay(this.#onReposition, () => this.open);
   }
 
   disconnectedCallback() {
     document.removeEventListener("pointerdown", this.#onDocPointer);
-    window.removeEventListener("resize", this.#onReposition);
-    window.removeEventListener("scroll", this.#onReposition, true);
+    this.#overlay?.stop();
     super.disconnectedCallback();
   }
 
@@ -104,6 +104,7 @@ export class WkSelect extends WkElement {
     ) {
       this.#syncMenu();
     }
+    this.#overlay?.sync();
   }
 
   #onDocPointer = (event: Event) => {

@@ -1,3 +1,5 @@
+import { themeRoot, type ThemeRoot } from "./root.js";
+
 /** Theme ids are kebab-case look names, not product/industry labels. */
 export const WEBKIT_THEMES = ["default", "warm", "slate", "forest"] as const;
 export type WebkitTheme = (typeof WEBKIT_THEMES)[number];
@@ -14,23 +16,13 @@ export function normalizeTheme(value: string | null | undefined): WebkitTheme {
 
 export function applyTheme(
   theme: string | null | undefined,
-  root: ParentNode & { documentElement?: HTMLElement } = document,
+  root: ThemeRoot = document,
 ): WebkitTheme {
   const next = normalizeTheme(theme);
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
-  el.setAttribute("data-theme", next);
+  themeRoot(root).setAttribute("data-theme", next);
   return next;
 }
 
-export function getTheme(
-  root: ParentNode & { documentElement?: HTMLElement } = document,
-): WebkitTheme {
-  const el =
-    "documentElement" in root && root.documentElement
-      ? root.documentElement
-      : (root as unknown as HTMLElement);
-  return normalizeTheme(el.getAttribute("data-theme"));
+export function getTheme(root: ThemeRoot = document): WebkitTheme {
+  return normalizeTheme(themeRoot(root).getAttribute("data-theme"));
 }

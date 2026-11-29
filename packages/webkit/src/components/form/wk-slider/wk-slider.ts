@@ -2,11 +2,11 @@ import { html } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-slider.css";
 import notes from "../../../styles/components/wk-field-notes.css";
-import { WkElement } from "../../../base/index.js";
+import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
-export class WkSlider extends WkElement {
+export class WkSlider extends WkFormElement {
   static properties = {
     label: { type: String },
     ...fieldChromeProperties,
@@ -38,7 +38,7 @@ export class WkSlider extends WkElement {
     this.step = 1;
   }
 
-  static styles = [WkElement.styles, cssText(wkStyles), cssText(notes)];
+  static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   private commit(next: number, name: "wk-input" | "wk-change"): void {
     this.value = next;
