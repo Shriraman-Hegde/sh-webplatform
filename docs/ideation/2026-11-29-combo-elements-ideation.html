@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ideation: Combo elements</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --line: #e7e5e4;
+    --paper: #fafaf9;
+    --card: #ffffff;
+    --accent: #9a3412;
+    --ok: #3f6212;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.95rem; }
+  .meta span { display: block; }
+  nav { margin: 1.5rem 0; }
+  nav a { color: var(--accent); margin-right: 1rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.25rem; }
+  h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+  p, li { max-width: 70ch; }
+  .jump { padding-left: 1.2rem; }
+  .jump a { color: var(--accent); }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1rem 1.1rem 0.4rem;
+    margin: 0.9rem 0 1.1rem;
+  }
+  .facts { color: var(--muted); font-size: 0.92rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.45rem 0.5rem; }
+  svg { display: block; max-width: 100%; height: auto; margin: 0.6rem 0 0.2rem; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Ideation: Combo elements</h1>
+  <p class="meta">
+    <span>Date: <time datetime="2026-11-29">2026-11-29</time></span>
+    <span>Topic: combo-elements</span>
+    <span>Focus: create combo elements the same way features were added to wk-data-grid</span>
+    <span>Mode: repo-grounded</span>
+  </p>
+</header>
+<nav>
+  <a href="#grounding">Grounding</a>
+  <a href="#axes">Axes</a>
+  <a href="#ideas">Ideas</a>
+  <a href="#rejections">Rejections</a>
+</nav>
+
+<section id="grounding">
+  <h2>Grounding Context</h2>
+  <p>Webkit is a Lit kit. A catalog entry is a tag, a summary, an example, attributes, and events. <code>wk-data-grid</code> is the one bundle that grew optional jobs. Sort, filter, and the column manager stay on unless set to false. Download, pagination, selection, inner rows, and row drag stay off until set. Each story turns one option on. The grid imports the icon and pagination; the other jobs are inline.</p>
+  <p>The pickers do not share a closed value. Select paints a label and posts one id, and an unmatched value still paints the first option. Combobox paints the typed query and posts the chosen id. Tag-field paints free strings and posts them joined by commas, with a private draft left out. The command palette filters and emits a choice without storing it. Chip removal is the host’s job. No field uses form-associated custom elements, so a shadow <code>name</code> is not a control of the surrounding form. Layout pieces (shell, toolbar, split, tree) stay separate tags. <code>wk-workbench</code> is a Storybook gallery and is absent from the catalog.</p>
+  <p>Outside the kit, a new element is justified when the closed value or the shadow-root form association changes. Filter bars, app frames, and master-detail stay compositions. Grid-style flags fit optional processors on one value and one keyboard map.</p>
+</section>
+
+<section id="axes">
+  <h2>Topic Axes</h2>
+  <ul>
+    <li>Closed value</li>
+    <li>Feature flags</li>
+    <li>Layout recipes</li>
+    <li>Catalog contract</li>
+  </ul>
+</section>
+
+<section id="ideas">
+  <h2>Ranked Ideas</h2>
+  <ol class="jump">
+    <li><a href="#idea-1">Multi-select</a></li>
+    <li><a href="#idea-2">Filter and empty state on select</a></li>
+    <li><a href="#idea-3">Create and strict match on combobox</a></li>
+    <li><a href="#idea-4">Query field</a></li>
+    <li><a href="#idea-5">Flag versus a new tag</a></li>
+    <li><a href="#idea-6">A name that the surrounding form can see</a></li>
+    <li><a href="#idea-7">Recipes stay stories</a></li>
+  </ol>
+
+  <article id="idea-1">
+    <h3>1. Multi-select</h3>
+    <p><strong>Description.</strong> A new form element whose closed face is chips of option labels, and whose hidden value is the chosen ids joined into one string. The field owns the list. It renders <code>wk-chip</code> and, on <code>wk-remove</code>, deletes that id from its own value. It is not a <code>multiple</code> flag on select, and it is not a mode of the tag field. Select posts one id and paints one label. Tag-field posts the chip text itself. Freeform create stays on the tag field, off this element unless a later opt-in flag adds it without changing the id list.</p>
+    <svg viewBox="0 0 520 92" role="img" aria-label="Chips of labels above a single posted id string">
+      <rect x="8" y="10" width="500" height="36" rx="6" fill="#fff" stroke="#d6d3d1"/>
+      <rect x="18" y="18" width="78" height="20" rx="10" fill="#ffedd5"/>
+      <text x="28" y="32" font-size="12" fill="#9a3412">Ada ×</text>
+      <rect x="104" y="18" width="92" height="20" rx="10" fill="#ffedd5"/>
+      <text x="114" y="32" font-size="12" fill="#9a3412">Grace ×</text>
+      <text x="18" y="74" font-size="13" fill="#57534e">name posts ada,grace</text>
+    </svg>
+    <p><strong>Axis.</strong> Closed value</p>
+    <p><strong>Basis.</strong> direct: select renders one <code>selected.label</code> and posts <code>this.value</code>. Tag-field posts <code>this.tags.join(",")</code> from strings it also paints. The chip catalog line is that removable fires <code>wk-remove</code> and the host removes the element.</p>
+    <p><strong>Rationale.</strong> The closed face and the posted token both change, which is the case that earns a tag. The field is the host the chip contract already expects.</p>
+    <p><strong>Downsides.</strong> A comma join cannot round-trip a value that contains a comma. The grid’s own filter already emits a joined string plus a <code>values</code> list, so this element should not invent a third encoding. Complexity is high because options, chips, keyboard removal, and the form value land together.</p>
+    <p class="facts">Confidence: 85%. Complexity: High.</p>
+  </article>
+
+  <article id="idea-2">
+    <h3>2. Filter and empty state on select</h3>
+    <p><strong>Description.</strong> Two opt-in flags on <code>wk-select</code>, each defaulting off, each with its own story. <code>filterable</code> keeps a private draft inside the open list and still closes to the label and posts one id. <code>placeholder</code> paints that text when <code>value</code> matches no option, instead of the first option. Without the attributes, today’s trigger stays as it is.</p>
+    <p><strong>Axis.</strong> Feature flags</p>
+    <p><strong>Basis.</strong> direct: an unmatched value, including the empty default, still uses <code>options[0]</code> for the label while the hidden input posts <code>this.value</code>. Combobox cannot host this filter, because its closed face is <code>query</code>.</p>
+    <p><strong>Rationale.</strong> Both flags are processors on the same posted id. They are the data-grid pattern applied to a picker: optional, off until set, and they do not replace the button trigger.</p>
+    <p><strong>Downsides.</strong> A public <code>query</code> on select would repeat the combobox split. The placeholder changes what an empty select displays, so existing pages that rely on the first-option face must leave the attribute off.</p>
+    <p class="facts">Confidence: 82%. Complexity: Medium.</p>
+  </article>
+
+  <article id="idea-3">
+    <h3>3. Create and strict match on combobox</h3>
+    <p><strong>Description.</strong> Two opt-in flags on <code>wk-combobox</code>. <code>creatable</code> makes Enter, when nothing matches, set both <code>value</code> and <code>query</code> to the typed string. <code>strict</code> clears <code>value</code> when <code>query</code> is no longer the chosen label, so the form cannot post an id the face has left. Both default off.</p>
+    <p><strong>Axis.</strong> Feature flags</p>
+    <p><strong>Basis.</strong> direct: the input handler assigns <code>query</code> and does not assign <code>value</code>. Enter chooses a match only when one exists. The empty row is “No matches”.</p>
+    <p><strong>Rationale.</strong> The posted token stays one string. Create fills the dead end. Strict stops the stale id. Each is a processor the app currently rebuilds in its own listener.</p>
+    <p><strong>Downsides.</strong> After a strict clear, typing the label again still posts an empty value until the user chooses the option. The two flags must not be one story, because each changes a different moment.</p>
+    <p class="facts">Confidence: 74%. Complexity: Low.</p>
+  </article>
+
+  <article id="idea-4">
+    <h3>4. Query field</h3>
+    <p><strong>Description.</strong> A new form element for a property, operator, and value written as one string. The closed face is committed chips plus the uncommitted tail. The draft tail is part of that one string until it commits. The surrounding bar stays a <code>wk-toolbar</code> story of this field plus search. It is not a flag on the data grid, whose filter is already on and has no operator, and it is not a mode of the tag field, whose draft is omitted from the posted join.</p>
+    <svg viewBox="0 0 520 92" role="img" aria-label="A committed clause chip and an uncommitted tail in one field">
+      <rect x="8" y="10" width="500" height="36" rx="6" fill="#fff" stroke="#d6d3d1"/>
+      <rect x="18" y="18" width="150" height="20" rx="10" fill="#ffedd5"/>
+      <text x="28" y="32" font-size="12" fill="#9a3412">team is Design ×</text>
+      <text x="178" y="33" font-size="13" fill="#1c1917">status is </text>
+      <text x="18" y="74" font-size="13" fill="#57534e">one name, one string</text>
+    </svg>
+    <p><strong>Axis.</strong> Closed value</p>
+    <p><strong>Basis.</strong> external: GitHub and Linear token search, and the Open UI split between a closed set and a grammar. direct: tag-field’s draft is private and absent from <code>tags.join(",")</code>. The grid filter emits <code>{ key, value, values, filters }</code> with no operator.</p>
+    <p><strong>Rationale.</strong> The closed face is new, so the tag is earned. Keeping one posted string matches the kit’s one-name rule and leaves the filter bar as a recipe.</p>
+    <p><strong>Downsides.</strong> The kit has no grammar yet, so this is a larger bet than multi-select. A bad token that disappears is the known failure of this pattern; an invalid chip should stay visible. Confidence stays moderate.</p>
+    <p class="facts">Confidence: 62%. Complexity: High.</p>
+  </article>
+
+  <article id="idea-5">
+    <h3>5. Flag versus a new tag</h3>
+    <p><strong>Description.</strong> Write the rule down before the next control. An opt-in boolean, default off, one story, may add a processor or change the empty-state paint. It may not change the string <code>name</code> posts, and it may not remove or double the editor. A new closed face or a new posted token is a new element. New work does not copy the grid’s on-unless-false converter. Each new picker summary states what the closed control paints and what <code>name</code> posts. Select and combobox currently both call <code>value</code> “Selected value” and leave the painted text out.</p>
+    <svg viewBox="0 0 520 120" role="img" aria-label="A fork from one question to either a flag or a new element">
+      <rect x="150" y="8" width="220" height="32" rx="6" fill="#fff" stroke="#d6d3d1"/>
+      <text x="168" y="29" font-size="13" fill="#1c1917">Does the posted string change?</text>
+      <text x="40" y="78" font-size="13" fill="#3f6212">No → opt-in flag</text>
+      <text x="300" y="78" font-size="13" fill="#9a3412">Yes → new element</text>
+      <text x="40" y="104" font-size="12" fill="#57534e">filter, placeholder, create</text>
+      <text x="300" y="104" font-size="12" fill="#57534e">multi-select, query field</text>
+    </svg>
+    <p><strong>Axis.</strong> Feature flags</p>
+    <p><strong>Basis.</strong> direct: the grid’s three legacy flags default on through <code>legacyFlag</code>, and the newer flags default off. Date-field always renders the calendar because that calendar produces the value. Stories bind the two families differently, as properties or as boolean attributes.</p>
+    <p><strong>Rationale.</strong> Copying the grid’s history onto a new combo would make a missing attribute mean “on.” The posted-string test is what keeps multi-select and the query field as tags, and keeps filter, placeholder, create, and strict as flags.</p>
+    <p><strong>Downsides.</strong> The test is sharper than the grid itself. Grid flags already share a footer and lock one another. Those combinations stay grandfathered. The catalog sentence is part of this rule, not a separate project, so picker docs move with the first control that needs them.</p>
+    <p class="facts">Confidence: 90%. Complexity: Low.</p>
+  </article>
+
+  <article id="idea-6">
+    <h3>6. A name that the surrounding form can see</h3>
+    <p><strong>Description.</strong> Make the field base form-associated and set the form value from the closed token when <code>name</code> is set. Do this before the next combo copies another shadow hidden input. The catalog already says tag-field’s name submits the joined tags. A light-DOM form around the host does not see that input today.</p>
+    <p><strong>Axis.</strong> Closed value</p>
+    <p><strong>Basis.</strong> direct: <code>WkElement</code> extends <code>LitElement</code>. A search of <code>packages/webkit/src</code> finds no <code>formAssociated</code> and no <code>ElementInternals</code>. Select, combobox, and tag-field render the named input inside the shadow tree.</p>
+    <p><strong>Rationale.</strong> Every new combo will claim that <code>name</code> submits. One association makes that sentence true, and it makes a different closed value a different form payload a test can see.</p>
+    <p><strong>Downsides.</strong> It touches every named field, not only the new combo. The comma join still cannot round-trip a tag that contains a comma, and this wiring would freeze that encoding unless the payload is chosen in the same change.</p>
+    <p class="facts">Confidence: 80%. Complexity: Medium.</p>
+  </article>
+
+  <article id="idea-7">
+    <h3>7. Recipes stay stories</h3>
+    <p><strong>Description.</strong> A filter bar, an app frame, a master-detail split, and a pair of date fields are stories that place tags the kit already exports. They do not get a custom element, a catalog row, or a home under <code>composite/</code>. <code>wk-workbench</code> stays the gallery and stays out of the catalog. A wrapper earns an element only when it must stop an inner event and rename it, which is what the grid already does for a nested grid.</p>
+    <p><strong>Axis.</strong> Layout recipes</p>
+    <p><strong>Basis.</strong> direct: the catalog has no workbench entry. Structure describes workbench as a Storybook composition, not a control to copy into a form. Toolbar, split, and stack are slots. Date-field posts one date under one name.</p>
+    <p><strong>Rationale.</strong> A <code>wk-filter-bar</code> or <code>wk-date-range</code> would freeze one product’s chrome into the catalog. The expensive pieces are the multi-select and the query field. The bar around them is a story.</p>
+    <p><strong>Downsides.</strong> The CLI and MCP return catalog entries by tag, so an agent that asks for a filter bar still will not find the story. A second, tagless catalog was considered and dropped for that reason. Popup fields inside a split still need <code>hoist</code>, which is a story note, not an element.</p>
+    <p class="facts">Confidence: 86%. Complexity: Low.</p>
+  </article>
+</section>
+
+<section id="rejections">
+  <h2>Rejection Summary</h2>
+  <table>
+    <thead><tr><th>#</th><th>Idea</th><th>Reason rejected</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Second catalog of recipes</td><td>The CLI and MCP return one catalog entry by tag. A tagless list is not what those tools return.</td></tr>
+      <tr><td>2</td><td>One shared option type for select, combobox, and the command palette</td><td>The three types already differ, and the palette does not read <code>group</code>. Unifying them is a drive-by.</td></tr>
+      <tr><td>3</td><td>Opt-in selection on the tree</td><td>A leaf click is a no-op, but the event name was unspecified and both <code>wk-change</code> and <code>wk-select</code> already mean something else.</td></tr>
+      <tr><td>4</td><td>Collapse extra tags</td><td>Sound, and too small to discuss as a direction.</td></tr>
+      <tr><td>5</td><td><code>part=value</code> on the closed label</td><td>Sound, and too small. The slider already uses <code>part=value</code>.</td></tr>
+      <tr><td>6</td><td>Document <code>hoist</code> inside split and scroll-area</td><td>A story note, not a combo to build.</td></tr>
+      <tr><td>7</td><td>Stored combos must emit <code>wk-change</code></td><td>Select and combobox already do. It is a constraint on new work, already covered by the flag rule.</td></tr>
+      <tr><td>8</td><td>A date-range element now</td><td>Two date fields in a stack cover the product until one name must post both ends.</td></tr>
+      <tr><td>—</td><td>axis: Catalog contract</td><td>No standalone survivor. The paints-versus-posts sentence is part of idea 5.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer class="composition-signal">Composed 2026-11-29T08:10Z by ce-ideate from the request to explore combo elements the way data-grid features were added.</footer>
+</main>
+</body>
+</html>
