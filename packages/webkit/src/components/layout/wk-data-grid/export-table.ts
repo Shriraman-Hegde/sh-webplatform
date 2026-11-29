@@ -35,7 +35,7 @@ function clip(value: string, width: number, size: number): string {
   return value.length > max ? `${value.slice(0, max - 1)}...` : value;
 }
 
-export function tablePdf(title: string, columns: WkGridColumn[], rows: WkGridRow[]): Uint8Array {
+export function tablePdf(title: string, columns: WkGridColumn[], rows: WkGridRow[]): Uint8Array<ArrayBuffer> {
   const pageWidth = 612;
   const pageHeight = 792;
   const margin = 40;
@@ -100,7 +100,10 @@ export function tablePdf(title: string, columns: WkGridColumn[], rows: WkGridRow
     body += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
   }
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  return new TextEncoder().encode(body);
+  const encoded = new TextEncoder().encode(body);
+  const bytes = new Uint8Array(encoded.byteLength);
+  bytes.set(encoded);
+  return bytes;
 }
 
 export function saveFile(name: string, data: Blob): void {

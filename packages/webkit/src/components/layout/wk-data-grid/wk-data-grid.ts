@@ -1,4 +1,4 @@
-import { html, nothing } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
@@ -1043,7 +1043,7 @@ export class WkDataGrid extends WkElement {
     </tr>`;
   }
 
-  private renderRow(row: WkGridRow, columns: WkGridColumn[], span: number, depth: number) {
+  private renderRow(row: WkGridRow, columns: WkGridColumn[], span: number, depth: number): TemplateResult {
     const id = this.rowKey(row);
     const uuid = this.rowUuid(row);
     const name = cellText(row, columns[0]?.key ?? "") || id;
