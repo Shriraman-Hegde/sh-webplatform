@@ -64,6 +64,15 @@ function detailText(row: WkGridRow): string {
 
 type SortDirection = "asc" | "desc";
 
+const legacyFlag = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value !== "false";
+  },
+  toAttribute(value: boolean): string | null {
+    return value ? "" : null;
+  },
+};
+
 function sameKeys(left: string[], right: string[]): boolean {
   return left.length === right.length && left.every((key, index) => key === right[index]);
 }
@@ -78,9 +87,9 @@ export class WkDataGrid extends WkElement {
     columns: { attribute: false },
     rows: { attribute: false },
     caption: { type: String },
-    sortable: { type: Boolean, reflect: true },
-    filterable: { type: Boolean, reflect: true },
-    columnManager: { type: Boolean, reflect: true, attribute: "column-manager" },
+    sortable: { type: Boolean, reflect: true, converter: legacyFlag },
+    filterable: { type: Boolean, reflect: true, converter: legacyFlag },
+    columnManager: { type: Boolean, reflect: true, attribute: "column-manager", converter: legacyFlag },
     download: { type: Boolean, reflect: true },
     pagination: { type: Boolean, reflect: true },
     pageSize: { type: Number, attribute: "page-size" },
@@ -133,9 +142,9 @@ export class WkDataGrid extends WkElement {
     this.columns = [];
     this.rows = [];
     this.caption = "";
-    this.sortable = false;
-    this.filterable = false;
-    this.columnManager = false;
+    this.sortable = true;
+    this.filterable = true;
+    this.columnManager = true;
     this.download = false;
     this.pagination = false;
     this.pageSize = 10;
@@ -265,7 +274,6 @@ export class WkDataGrid extends WkElement {
     if (!uuid || seen?.has(uuid)) uuid = crypto.randomUUID();
     seen?.add(uuid);
     this.rowUuids.set(row, uuid);
-    if (row.uuid !== uuid && Object.isExtensible(row)) row.uuid = uuid;
     return uuid;
   }
 
@@ -1019,9 +1027,9 @@ export class WkDataGrid extends WkElement {
       >
         <wk-data-grid
           caption=${grid.caption ?? ""}
-          ?sortable=${Boolean(grid.sortable)}
-          ?filterable=${Boolean(grid.filterable)}
-          ?column-manager=${Boolean(grid.columnManager)}
+          .sortable=${grid.sortable !== false}
+          .filterable=${grid.filterable !== false}
+          .columnManager=${grid.columnManager !== false}
           ?download=${Boolean(grid.download)}
           ?pagination=${Boolean(grid.pagination)}
           page-size=${grid.pageSize ?? 10}

@@ -43,8 +43,8 @@ describe("wk-data-grid", () => {
     expect(initial[1]).to.equal("row-grace");
     expect(initial[2]).to.match(uuidPattern);
     expect(new Set(initial).size).to.equal(3);
-    expect(records[0]?.uuid).to.equal(initial[0]);
-    expect(records[2]?.uuid).to.equal(initial[2]);
+    expect(records[0]?.uuid).to.equal(undefined);
+    expect(records[2]?.uuid).to.equal("row-grace");
     el.requestUpdate();
     await el.updateComplete;
     expect(marked()).to.deep.equal(initial);
@@ -79,20 +79,26 @@ describe("wk-data-grid", () => {
     expect(el.shadowRoot?.querySelector("wk-data-grid")).to.equal(null);
   });
 
-  it("hides sort, filter, and the column manager until asked", async () => {
+  it("keeps sort, filter, and the column manager available", async () => {
     const el = await fixture<WkDataGrid>(html`
       <wk-data-grid .columns=${columns} .rows=${rows}></wk-data-grid>
     `);
-    expect(el.shadowRoot?.querySelector("button.sort")).to.equal(null);
-    expect(el.shadowRoot?.querySelector("button.filter")).to.equal(null);
-    expect(el.shadowRoot?.querySelector("button.trigger")).to.equal(null);
+    expect(el.shadowRoot?.querySelector("button.sort")).to.not.equal(null);
+    expect(el.shadowRoot?.querySelector("button.filter")).to.not.equal(null);
+    expect(el.shadowRoot?.querySelector("button.trigger")).to.not.equal(null);
     expect(el.shadowRoot?.querySelector("button.download")).to.equal(null);
     expect(el.shadowRoot?.querySelector("wk-pagination")).to.equal(null);
     expect(el.shadowRoot?.querySelector("tbody input")).to.equal(null);
     expect(el.shadowRoot?.querySelector("tbody .handle")).to.equal(null);
     expect(el.shadowRoot?.querySelector(".expander")).to.equal(null);
-    const labels = [...(el.shadowRoot?.querySelectorAll(".label") ?? [])].map((item) => item.textContent?.trim());
-    expect(labels).to.deep.equal(["Name", "Team", "Status"]);
+    const plain = await fixture<WkDataGrid>(html`
+      <wk-data-grid sortable="false" filterable="false" column-manager="false" .columns=${columns} .rows=${rows}></wk-data-grid>
+    `);
+    expect(plain.shadowRoot?.querySelector("button.sort")).to.equal(null);
+    expect(plain.shadowRoot?.querySelector("button.filter")).to.equal(null);
+    expect(plain.shadowRoot?.querySelector("button.trigger")).to.equal(null);
+    const plainLabels = [...(plain.shadowRoot?.querySelectorAll(".label") ?? [])].map((item) => item.textContent?.trim());
+    expect(plainLabels).to.deep.equal(["Name", "Team", "Status"]);
   });
 
   it("sorts a column on the second click", async () => {

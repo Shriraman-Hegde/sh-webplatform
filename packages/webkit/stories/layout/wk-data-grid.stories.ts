@@ -84,7 +84,7 @@ const meta: Meta = {
   component: "wk-data-grid",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Table of columns and rows. Each option is off until its attribute is set, and each story shows one option.",
+    "Sorting, filtering, and the column manager stay on unless set to false. Download, pagination, selection, inner rows, and row drag stay off until set. Each story shows one option.",
   ),
   args: {
     caption: "Records",
@@ -101,20 +101,20 @@ const meta: Meta = {
   },
   argTypes: {
     caption: attr("Table caption"),
-    sortable: attr("Show sort controls. A column also needs sortable. Emits wk-sort { key, direction }.", {
+    sortable: attr("On unless set to false. A column also needs sortable. Emits wk-sort { key, direction }.", {
       control: "boolean",
       type: "boolean",
-      defaultValue: "false",
+      defaultValue: "true",
     }),
-    filterable: attr("Show filter controls. A column also needs filterable. Emits wk-filter { key, value, values, filters }. value is the selected values joined by commas.", {
+    filterable: attr("On unless set to false. A column also needs filterable. Emits wk-filter { key, value, values, filters }. value is the selected values joined by commas.", {
       control: "boolean",
       type: "boolean",
-      defaultValue: "false",
+      defaultValue: "true",
     }),
-    columnManager: attr("Show the column manager. Drag a handle, or press Enter then ArrowLeft or ArrowRight. Attribute column-manager. Emits wk-columns { columns, hidden }.", {
+    columnManager: attr("On unless set to false. Drag a handle, or press Enter then ArrowLeft or ArrowRight. Attribute column-manager.", {
       control: "boolean",
       type: "boolean",
-      defaultValue: "false",
+      defaultValue: "true",
     }),
     download: attr("Show the download menu. CSV and PDF save the filtered rows, including same-header child rows.", {
       control: "boolean",
@@ -158,9 +158,9 @@ const meta: Meta = {
   },
   render: (args) => html`<wk-data-grid
     caption=${args.caption}
-    ?sortable=${args.sortable}
-    ?filterable=${args.filterable}
-    ?column-manager=${args.columnManager}
+    .sortable=${args.sortable}
+    .filterable=${args.filterable}
+    .columnManager=${args.columnManager}
     ?download=${args.download}
     ?pagination=${args.pagination}
     page-size=${args.pageSize}
