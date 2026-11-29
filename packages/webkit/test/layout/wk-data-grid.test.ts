@@ -61,6 +61,24 @@ describe("wk-data-grid", () => {
     expect(parents).to.deep.equal([initial[2]]);
   });
 
+  it("renders string columns named rows and grid as cells", async () => {
+    const el = await fixture<WkDataGrid>(html`
+      <wk-data-grid
+        inner-rows
+        .columns=${[
+          { key: "name", label: "Name" },
+          { key: "rows", label: "Rows" },
+          { key: "grid", label: "Grid" },
+        ]}
+        .rows=${[{ name: "Ada", rows: "4", grid: "main" }]}
+      ></wk-data-grid>
+    `);
+    const cells = [...(el.shadowRoot?.querySelectorAll("tbody td") ?? [])].map((cell) => cell.textContent?.trim());
+    expect(cells).to.deep.equal(["", "Ada", "4", "main"]);
+    expect(el.shadowRoot?.querySelector(".expander")).to.equal(null);
+    expect(el.shadowRoot?.querySelector("wk-data-grid")).to.equal(null);
+  });
+
   it("hides sort, filter, and the column manager until asked", async () => {
     const el = await fixture<WkDataGrid>(html`
       <wk-data-grid .columns=${columns} .rows=${rows}></wk-data-grid>

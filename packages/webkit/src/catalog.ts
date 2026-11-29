@@ -824,14 +824,14 @@ export const componentCatalog: ComponentDoc[] = [
   {
     tag: "wk-data-grid",
     summary:
-      "Table of columns and rows. Each option stays off until its attribute is set. part=table.",
+      "Table of columns and rows. Sorting, filtering, and the column manager stay off until those attributes are set. Download, pagination, selection, inner rows, and row drag stay off until set. Download builds the file in the browser. part=table.",
     example: `<wk-data-grid caption="Records"></wk-data-grid>`,
     attributes: [
       { name: "caption", description: "Table caption." },
       { name: "sortable", description: "Show sort controls. A column also needs sortable. Emits wk-sort { key, direction }." },
       { name: "filterable", description: "Show filter controls. A column also needs filterable. Search and removable chips emit wk-filter { key, value, values, filters }. value and filters stay comma-joined strings. values is the selected list." },
       { name: "column-manager", description: "Show, hide, and reorder columns. Drag the handle, or press Enter then ArrowLeft or ArrowRight. Emits wk-columns { columns, hidden }." },
-      { name: "download", description: "Save the filtered rows and visible columns as CSV or PDF. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download." },
+      { name: "download", description: "Build a CSV or PDF in the browser and download it locally. The file includes the filtered rows and visible columns. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download." },
       { name: "pagination", description: "Page the filtered rows. The footer sets rows per page. Emits wk-page { page, pages, pageSize }." },
       { name: "page-size", description: "Rows per page when pagination is set. Default 10." },
       { name: "page", description: "Current page, starting at 1." },
@@ -841,7 +841,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "open-ids", description: "Property openIds: string[] of expanded row ids." },
       { name: "row-drag", description: "Reorder a row by dragging its handle, or press Enter then ArrowUp or ArrowDown. Handles stay disabled while a sort is active. Emits wk-rows { rows }." },
       { name: "columns", description: "Property: { key, label, sortable?, filterable?, hidden? }[]" },
-      { name: "rows", description: "Property: { id?, uuid?, detail?, rows?, grid?, [column]: string }[]. A missing uuid is filled in and set on the row element as data-wk-row. rows shares the outer headers. grid is { columns, rows, caption?, sortable?, filterable?, columnManager?, download?, pagination?, pageSize?, selectable?, innerRows?, rowDrag? }." },
+      { name: "rows", description: "Property: { id?, uuid?, detail?, rows?, grid?, [column]: string }[]. A missing uuid is filled in and set on the row element as data-wk-row. rows is a child list only when it is an array, and grid is a nested grid only when it has columns and rows. String columns with those names stay cells. grid is { columns, rows, caption?, sortable?, filterable?, columnManager?, download?, pagination?, pageSize?, selectable?, innerRows?, rowDrag? }." },
     ],
     events: ["wk-sort", "wk-filter", "wk-columns", "wk-page", "wk-select", "wk-expand", "wk-rows", "wk-inner"],
   },

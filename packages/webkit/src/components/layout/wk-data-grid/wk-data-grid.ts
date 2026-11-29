@@ -47,6 +47,21 @@ function cellText(row: WkGridRow, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
+function childRows(row: WkGridRow): WkGridRow[] | null {
+  return Array.isArray(row.rows) ? row.rows : null;
+}
+
+function childGrid(row: WkGridRow): WkGridSpec | null {
+  const grid = row.grid;
+  if (!grid || typeof grid !== "object" || Array.isArray(grid)) return null;
+  if (!Array.isArray(grid.columns) || !Array.isArray(grid.rows)) return null;
+  return grid;
+}
+
+function detailText(row: WkGridRow): string {
+  return typeof row.detail === "string" ? row.detail : "";
+}
+
 type SortDirection = "asc" | "desc";
 
 function sameKeys(left: string[], right: string[]): boolean {
@@ -235,7 +250,8 @@ export class WkDataGrid extends WkElement {
   private stampUuids(list: WkGridRow[], seen = new Set<string>()): void {
     for (const row of list) {
       this.rowUuid(row, seen);
-      if (row.rows?.length) this.stampUuids(row.rows, seen);
+      const kids = childRows(row);
+      if (kids?.length) this.stampUuids(kids, seen);
     }
   }
 
@@ -245,7 +261,7 @@ export class WkDataGrid extends WkElement {
       seen?.add(cached);
       return cached;
     }
-    let uuid = row.uuid?.trim() ?? "";
+    let uuid = typeof row.uuid === "string" ? row.uuid.trim() : "";
     if (!uuid || seen?.has(uuid)) uuid = crypto.randomUUID();
     seen?.add(uuid);
     this.rowUuids.set(row, uuid);
@@ -254,7 +270,7 @@ export class WkDataGrid extends WkElement {
   }
 
   private rowKey(row: WkGridRow): string {
-    const given = row.id?.trim();
+    const given = typeof row.id === "string" ? row.id.trim() : "";
     if (given) return given;
     let key = this.rowKeys.get(row);
     if (!key) {
@@ -272,7 +288,10 @@ export class WkDataGrid extends WkElement {
   }
 
   private knownIds(list: WkGridRow[]): string[] {
-    return list.flatMap((row) => [this.rowKey(row), ...(row.rows ? this.knownIds(row.rows) : [])]);
+    return list.flatMap((row) => {
+      const kids = childRows(row);
+      return [this.rowKey(row), ...(kids ? this.knownIds(kids) : [])];
+    });
   }
 
   private prepareSheet(): void {
@@ -368,7 +387,12 @@ export class WkDataGrid extends WkElement {
       ? Object.entries(this.filters).filter(([, values]) => values.length > 0)
       : [];
     let next = this.rows.filter((row) =>
-      active.every(([key, values]) => values.includes(cellText(row, key))),
+      active.every(([key, values]) =>
+        values.some((value) => {
+          const needle = value.trim().toLowerCase();
+          return needle.length > 0 && cellText(row, key).toLowerCase().includes(needle);
+        }),
+      ),
     );
     if (!this.sortable || !this.sortKey || !columns.some((column) => column.key === this.sortKey && column.sortable)) return next;
     const key = this.sortKey;
@@ -598,7 +622,7 @@ export class WkDataGrid extends WkElement {
 
   private childGroup(list: WkGridRow[], id: string): string[] | null {
     for (const row of list) {
-      const kids = row.rows;
+      const kids = childRows(row);
       if (!kids?.length) continue;
       if (kids.some((item) => this.rowKey(item) === id)) return kids.map((item) => this.rowKey(item));
       const deeper = this.childGroup(kids, id);
@@ -630,7 +654,10 @@ export class WkDataGrid extends WkElement {
   }
 
   private selectFiltered(): void {
-    const ids = this.sheet.matched.flatMap((row) => [this.rowKey(row), ...(row.rows ? this.knownIds(row.rows) : [])]);
+    const ids = this.sheet.matched.flatMap((row) => {
+      const kids = childRows(row);
+      return [this.rowKey(row), ...(kids ? this.knownIds(kids) : [])];
+    });
     const chosen = new Set(ids);
     const all = ids.length > 0 && ids.every((id) => this.selected.includes(id));
     this.selected = all ? this.selected.filter((id) => !chosen.has(id)) : [...new Set([...this.selected, ...ids])];
@@ -675,9 +702,10 @@ export class WkDataGrid extends WkElement {
     const out: Array<{ row: WkGridRow; parent: string; depth: number }> = [];
     for (const row of list) {
       out.push({ row, parent, depth });
-      if (!row.rows?.length) continue;
-      const name = cellText(row, labelKey) || row.id || "";
-      out.push(...this.flattenExport(row.rows, labelKey, name, depth + 1));
+      const kids = childRows(row);
+      if (!kids?.length) continue;
+      const name = cellText(row, labelKey) || (typeof row.id === "string" ? row.id : "");
+      out.push(...this.flattenExport(kids, labelKey, name, depth + 1));
     }
     return out;
   }
@@ -725,7 +753,7 @@ export class WkDataGrid extends WkElement {
 
   private rewriteNested(list: WkGridRow[], fromId: string, toId: string): WkGridRow[] | null {
     for (const row of list) {
-      const kids = row.rows;
+      const kids = childRows(row);
       if (!kids?.length) continue;
       const fromIndex = kids.findIndex((item) => this.rowKey(item) === fromId);
       const toIndex = kids.findIndex((item) => this.rowKey(item) === toId);
@@ -1012,7 +1040,10 @@ export class WkDataGrid extends WkElement {
     const uuid = this.rowUuid(row);
     const name = cellText(row, columns[0]?.key ?? "") || id;
     const open = this.openIds.includes(id);
-    const expandable = Boolean(row.detail || row.rows?.length || row.grid);
+    const children = childRows(row);
+    const grid = childGrid(row);
+    const detail = detailText(row);
+    const expandable = Boolean(detail || children?.length || grid);
     return html`
       <tr
         data-wk-row=${uuid}
@@ -1073,12 +1104,12 @@ export class WkDataGrid extends WkElement {
           (column, index) => html`<td class=${classMap({ tree: index === 0 })}>${cellText(row, column.key)}</td>`,
         )}
       </tr>
-      ${this.innerRows && open && row.grid ? this.renderGrid(id, uuid, row.grid, span) : nothing}
-      ${this.innerRows && open && !row.grid && row.rows?.length
-        ? repeat(row.rows, (child) => this.rowUuid(child), (child) => this.renderRow(child, columns, span, depth + 1))
+      ${this.innerRows && open && grid ? this.renderGrid(id, uuid, grid, span) : nothing}
+      ${this.innerRows && open && !grid && children?.length
+        ? repeat(children, (child) => this.rowUuid(child), (child) => this.renderRow(child, columns, span, depth + 1))
         : nothing}
-      ${this.innerRows && open && !row.grid && !row.rows?.length && row.detail
-        ? html`<tr class="inner" data-wk-parent=${uuid}><td colspan=${String(Math.max(span, 1))}>${row.detail}</td></tr>`
+      ${this.innerRows && open && !grid && !children?.length && detail
+        ? html`<tr class="inner" data-wk-parent=${uuid}><td colspan=${String(Math.max(span, 1))}>${detail}</td></tr>`
         : nothing}
     `;
   }
@@ -1297,7 +1328,8 @@ export class WkDataGrid extends WkElement {
                           ? html`<span class="picked-count">${this.selected.length} selected</span>
                               <button type="button" class="select-all" @click=${() => this.selectFiltered()}>
                                 ${this.sheet.matched.length > 0 && this.sheet.matched.every((row) => {
-                                  const ids = [this.rowKey(row), ...(row.rows ? this.knownIds(row.rows) : [])];
+                                  const kids = childRows(row);
+                                  const ids = [this.rowKey(row), ...(kids ? this.knownIds(kids) : [])];
                                   return ids.every((item) => this.selected.includes(item));
                                 })
                                   ? "Clear selection"
