@@ -118,6 +118,16 @@ describe("wk-multi-select", () => {
     `);
     trigger(el).click();
     await el.updateComplete;
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await el.updateComplete;
+    expect(el.open).to.equal(false);
+    expect(el.value).to.equal("a,l");
+    trigger(el).click();
+    await el.updateComplete;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(el.open).to.equal(true);
+    expect(el.value).to.equal("a,l");
     keydown(el, "Escape");
     await el.updateComplete;
     expect(el.open).to.equal(false);
@@ -234,6 +244,29 @@ describe("wk-multi-select", () => {
     keydown(trigger(el), "Backspace");
     await el.updateComplete;
     expect(notices).to.equal(0);
+  });
+
+  it("does not delete stored ids with Backspace while no chips show", async () => {
+    const el = await fixture<WkMultiSelect>(html`
+      <wk-multi-select label="People" value="a,g"></wk-multi-select>
+    `);
+    expect(el.value).to.equal("a,g");
+    expect(labels(el)).to.deep.equal([]);
+    let notices = 0;
+    el.addEventListener("wk-change", () => {
+      notices += 1;
+    });
+    keydown(trigger(el), "Backspace");
+    await el.updateComplete;
+    expect(el.value).to.equal("a,g");
+    expect(notices).to.equal(0);
+    el.options = people;
+    await el.updateComplete;
+    expect(labels(el)).to.deep.equal(["Ada", "Grace"]);
+    keydown(trigger(el), "Backspace");
+    await el.updateComplete;
+    expect(labels(el)).to.deep.equal(["Ada"]);
+    expect(el.value).to.equal("a");
   });
 
   it("removes a chip without changing whether the list is open", async () => {

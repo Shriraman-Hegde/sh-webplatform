@@ -49,7 +49,6 @@ export class WkMultiSelect extends WkElement {
 
   #tokens: string[] = [];
   #listId = `wk-multi-select-${Math.random().toString(36).slice(2, 9)}`;
-  #trigger = createRef<HTMLButtonElement>();
   #box = createRef<HTMLElement>();
   #menu = createRef<HTMLElement>();
 
@@ -113,43 +112,39 @@ export class WkMultiSelect extends WkElement {
     }
   }
 
-  #resolved(): string[] {
-    if (!this.options.length) return [...this.#tokens];
-    const wanted = new Set(this.#tokens);
+  #inOptionOrder(ids: readonly string[]): { values: string[]; chosen: WkSelectOption[] } {
+    if (!this.options.length) return { values: [...ids], chosen: [] };
+    const wanted = new Set(ids);
     const seen = new Set<string>();
-    const ordered: string[] = [];
+    const values: string[] = [];
+    const chosen: WkSelectOption[] = [];
     for (const option of this.options) {
       if (!wanted.has(option.value) || seen.has(option.value)) continue;
       seen.add(option.value);
-      ordered.push(option.value);
+      values.push(option.value);
+      chosen.push(option);
     }
-    return ordered;
+    return { values, chosen };
+  }
+
+  #resolved(): string[] {
+    return this.#inOptionOrder(this.#tokens).values;
   }
 
   #posted(): string {
     return this.#resolved().join(",");
   }
 
-  #chosen(): WkSelectOption[] {
-    if (!this.options.length) return [];
-    const ids = new Set(this.#resolved());
-    const seen = new Set<string>();
-    return this.options.filter((option) => {
-      if (!ids.has(option.value) || seen.has(option.value)) return false;
-      seen.add(option.value);
-      return true;
-    });
-  }
-
   #commit(next: string[]): void {
     const before = this.#posted();
     this.#tokens = next;
-    const after = this.#posted();
-    this.requestUpdate();
+    const values = this.#resolved();
+    const after = values.join(",");
     if (before === after) return;
+    this.requestUpdate();
     this.dispatchEvent(
       new CustomEvent("wk-change", {
-        detail: { value: after, values: this.#resolved() },
+        detail: { value: after, values },
         bubbles: true,
         composed: true,
       }),
@@ -160,17 +155,14 @@ export class WkMultiSelect extends WkElement {
     if (this.disabled) return;
     const current = this.#resolved();
     const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-    const ordered = this.options.length
-      ? this.options.map((option) => option.value).filter((item, index, all) => next.includes(item) && all.indexOf(item) === index)
-      : next;
-    this.#commit(ordered);
+    this.#commit(next);
   }
 
   #removeLast(): void {
     if (this.disabled) return;
-    const current = this.#resolved();
-    if (!current.length) return;
-    this.#commit(current.slice(0, -1));
+    const { values, chosen } = this.#inOptionOrder(this.#tokens);
+    if (!chosen.length) return;
+    this.#commit(values.slice(0, -1));
   }
 
   #firstChosenIndex(): number {
@@ -214,12 +206,8 @@ export class WkMultiSelect extends WkElement {
     });
   }
 
-  #anchor(): HTMLElement | undefined {
-    return this.#box.value ?? this.#trigger.value ?? undefined;
-  }
-
   #positionMenu() {
-    const anchor = this.#anchor();
+    const anchor = this.#box.value;
     const menu = this.#menu.value;
     if (!anchor || !menu) return;
     const rect = anchor.getBoundingClientRect();
@@ -314,12 +302,12 @@ export class WkMultiSelect extends WkElement {
   }
 
   render() {
-    const chosen = this.#chosen();
+    const { values, chosen } = this.#inOptionOrder(this.#tokens);
     const labels = chosen.map((option) => option.label).join(", ");
     const triggerId = `${this.#listId}-trigger`;
     const activeId = this.open ? `${this.#listId}-opt-${this.activeIndex}` : "";
     const iconSize = this.size === "lg" ? "md" : "sm";
-    const resolved = new Set(this.#resolved());
+    const selected = new Set(values);
     return html`
       <div class="control">
         <label for=${triggerId}>${this.label}</label>
@@ -345,7 +333,6 @@ export class WkMultiSelect extends WkElement {
               `,
             )}
             <button
-              ${ref(this.#trigger)}
               id=${triggerId}
               class="trigger"
               part="trigger"
@@ -386,7 +373,7 @@ export class WkMultiSelect extends WkElement {
                   class="option"
                   part="option"
                   role="option"
-                  aria-selected=${resolved.has(option.value) ? "true" : "false"}
+                  aria-selected=${selected.has(option.value) ? "true" : "false"}
                   data-active=${index === this.activeIndex && this.open ? "" : nothing}
                   @pointerenter=${() => {
                     this.activeIndex = index;
@@ -399,7 +386,7 @@ export class WkMultiSelect extends WkElement {
               `,
             )}
           </ul>
-          ${this.name ? html`<input type="hidden" name=${this.name} .value=${this.value} />` : null}
+          ${this.name ? html`<input type="hidden" name=${this.name} .value=${values.join(",")} />` : null}
         </div>
         ${fieldNotes(this)}
       </div>
