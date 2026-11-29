@@ -18,8 +18,12 @@ export class WkSticky extends WkElement {
 
   static styles = [WkElement.styles, cssText(wkStyles)];
 
+  protected willUpdate(): void {
+    this.style.top = this.offset || "0px";
+  }
+
   render() {
-    return html`<div part="bar" style="top: ${this.offset}"><slot></slot></div>`;
+    return html`<div part="bar"><slot></slot></div>`;
   }
 }
 

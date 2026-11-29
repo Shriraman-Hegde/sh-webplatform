@@ -13,7 +13,12 @@ const meta: Meta = {
   argTypes: {
     offset: attr("CSS top offset. Default 0px"),
   },
-  render: () => html`<div style="height: 8rem; overflow: auto"><wk-sticky offset="0px">Section</wk-sticky><p>Body</p></div>`,
+  render: () => html`
+    <div style="height: 8rem; overflow: auto">
+      <wk-sticky offset="0px">Section</wk-sticky>
+      <div style="height: 16rem; padding: 1rem 0">Body</div>
+    </div>
+  `,
 };
 
 export default meta;
