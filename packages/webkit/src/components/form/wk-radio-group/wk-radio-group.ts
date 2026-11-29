@@ -6,6 +6,8 @@ import { defineElement } from "../../../registry/index.js";
 
 export type WkRadioOption = { value: string; label: string };
 
+const RADIO_INPUT_NAME = "wk-radio";
+
 export class WkRadioGroup extends WkFormElement {
   static properties = {
     label: { type: String },
@@ -24,10 +26,14 @@ export class WkRadioGroup extends WkFormElement {
   constructor() {
     super();
     this.label = "";
-    this.name = "wk-radio";
+    this.name = "";
     this.value = "";
     this.disabled = false;
     this.options = [];
+  }
+
+  protected override formValue(): string | null {
+    return this.value === "" ? null : this.value;
   }
 
   static styles = [
@@ -56,7 +62,7 @@ export class WkRadioGroup extends WkFormElement {
             <label>
               <input
                 type="radio"
-                name=${this.name}
+                name=${RADIO_INPUT_NAME}
                 value=${opt.value}
                 .checked=${opt.value === this.value}
                 ?disabled=${this.disabled}

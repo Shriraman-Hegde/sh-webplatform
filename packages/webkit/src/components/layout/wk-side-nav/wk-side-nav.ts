@@ -11,12 +11,23 @@ export class WkSideNav extends WkElement {
   static properties = {
     label: { type: String },
     active: { type: String },
+    value: { type: String },
     items: { attribute: false },
   };
 
   declare label: string;
   declare active: string;
   declare items: WkNavItem[];
+
+  get value(): string {
+    return this.active;
+  }
+
+  set value(next: string) {
+    const active = next == null ? "" : String(next);
+    if (active === this.active) return;
+    this.active = active;
+  }
 
   constructor() {
     super();

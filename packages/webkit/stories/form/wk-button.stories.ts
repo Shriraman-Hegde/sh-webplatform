@@ -48,6 +48,13 @@ const meta: Meta = {
       defaultValue: "false",
       type: "boolean",
     }),
+    name: attr("Form name.", { defaultValue: "" }),
+    type: attr("button, submit, or reset.", {
+      control: "select",
+      options: ["button", "submit", "reset"],
+      defaultValue: "button",
+    }),
+    value: attr("Included when this named submit button is pressed.", { defaultValue: "" }),
   },
   args: {
     label: "Save",
@@ -59,11 +66,17 @@ const meta: Meta = {
     icon: "",
     iconPosition: "start",
     iconOnly: false,
+    name: "",
+    type: "button",
+    value: "",
   },
   render: (args) => html`
     <wk-button
       variant=${args.variant}
       size=${args.size}
+      name=${args.name}
+      type=${args.type}
+      value=${args.value}
       ?disabled=${args.disabled}
       ?loading=${args.loading}
       ?animated=${args.animated}

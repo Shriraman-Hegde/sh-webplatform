@@ -7,9 +7,20 @@ import { defineElement } from "../../../registry/index.js";
 export class WkSplit extends WkElement {
   static properties = {
     position: { type: Number },
+    value: { type: Number },
   };
 
   declare position: number;
+
+  get value(): number {
+    return this.position;
+  }
+
+  set value(next: number) {
+    const position = Number(next);
+    if (!Number.isFinite(position) || position === this.position) return;
+    this.position = position;
+  }
 
   constructor() {
     super();

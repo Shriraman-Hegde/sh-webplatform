@@ -1,33 +1,39 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { appIconNames } from "../../webkit/src/icons/app-icon-names.ts";
+
+/** Read a string array literal from a generated or source file. */
+function readStringList(file: string, marker: string): string[] {
+  const text = readFileSync(file, "utf8");
+  const start = text.indexOf(marker);
+  if (start < 0) throw new Error(`Could not read icon names from ${file}.`);
+  const arrayStart = text.indexOf("[", start);
+  const arrayEnd = text.indexOf("]", arrayStart);
+  const body = text.slice(arrayStart + 1, arrayEnd);
+  return [...body.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+}
 
 /** Read the name list from disk. Importing the icon package loads Lit. */
 function packagedIconNames(): readonly string[] {
   const entry = fileURLToPath(import.meta.resolve("@sh-webplatform/icons"));
   const file = path.join(path.dirname(entry), "icons/registry.generated.js");
-  const text = readFileSync(file, "utf8");
-  const marker = "export const generatedIconNames = ";
-  const start = text.indexOf(marker);
-  if (start < 0) {
-    throw new Error("Could not read icon names from @sh-webplatform/icons.");
-  }
-  const arrayStart = text.indexOf("[", start);
-  const arrayEnd = text.indexOf("]", arrayStart);
-  return JSON.parse(text.slice(arrayStart, arrayEnd + 1)) as string[];
+  return readStringList(file, "export const generatedIconNames = ");
+}
+
+/** Kit glyphs. The package wins when it ships the same name. */
+function kitIconNames(): readonly string[] {
+  const file = fileURLToPath(new URL("../../webkit/src/icons/app-icon-names.ts", import.meta.url));
+  return readStringList(file, "export const appIconNames = ");
 }
 
 const packaged = new Set<string>(packagedIconNames());
+const kit = kitIconNames().filter((name) => !packaged.has(name));
 
 /** Sister-package names, then kit-only glyphs. Same order as `webkitIconNames`. */
-export const iconNames: readonly string[] = [
-  ...packaged,
-  ...appIconNames.filter((name) => !packaged.has(name)),
-];
+export const iconNames: readonly string[] = [...packaged, ...kit];
 
 export function iconSource(name: string): "packaged" | "app" | undefined {
-  if ((appIconNames as readonly string[]).includes(name)) return "app";
   if (packaged.has(name)) return "packaged";
+  if (kit.includes(name)) return "app";
   return undefined;
 }

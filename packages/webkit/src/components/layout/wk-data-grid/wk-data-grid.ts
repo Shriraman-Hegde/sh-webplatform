@@ -1,6 +1,6 @@
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-data-grid.css";
-import { WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
+import { idList, WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 import "../wk-pagination/index.js";
@@ -32,6 +32,7 @@ export class WkDataGrid extends WkElement {
     pageSize: { type: Number, attribute: "page-size" },
     page: { type: Number, reflect: true },
     selected: { attribute: false },
+    value: { type: String },
     openIds: { attribute: false },
     selectable: { type: Boolean, reflect: true },
     innerRows: { type: Boolean, reflect: true, attribute: "inner-rows" },
@@ -73,6 +74,14 @@ export class WkDataGrid extends WkElement {
   declare selected: string[];
   declare openIds: string[];
   declare lifted: string;
+
+  get value(): string[] {
+    return [...this.selected];
+  }
+
+  set value(next: string[] | string) {
+    this.selected = idList(next);
+  }
 
   constructor() {
     super();

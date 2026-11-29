@@ -8,12 +8,14 @@ export class WkSwitch extends WkFormElement {
   static properties = {
     label: { type: String },
     name: { type: String, reflect: true },
+    value: { type: String },
     checked: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
   };
 
   declare label: string;
   declare name: string;
+  declare value: string;
   declare checked: boolean;
   declare disabled: boolean;
 
@@ -21,6 +23,7 @@ export class WkSwitch extends WkFormElement {
     super();
     this.label = "";
     this.name = "";
+    this.value = "on";
     this.checked = false;
     this.disabled = false;
   }
@@ -31,7 +34,7 @@ export class WkSwitch extends WkFormElement {
   ];
 
   protected override formResetKeys(): readonly string[] {
-    return ["checked"];
+    return ["checked", "value"];
   }
 
   private onChange(e: Event) {
@@ -52,6 +55,7 @@ export class WkSwitch extends WkFormElement {
           type="checkbox"
           role="switch"
           name=${this.name}
+          .value=${this.value}
           .checked=${this.checked}
           ?disabled=${this.disabled}
           aria-checked=${this.checked ? "true" : "false"}

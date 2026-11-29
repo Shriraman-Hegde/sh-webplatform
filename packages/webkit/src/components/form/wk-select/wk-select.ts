@@ -66,6 +66,15 @@ export class WkSelect extends WkFormElement {
     this.activeIndex = 0;
   }
 
+  protected override formValue(): string {
+    return this.#shownValue();
+  }
+
+  #shownValue(): string {
+    const match = this.options.find((option) => option.value === this.value);
+    return (match ?? this.options[0])?.value ?? this.value;
+  }
+
   static styles = [
     WkFormElement.styles,
     cssText(wkStyles),
@@ -332,7 +341,7 @@ export class WkSelect extends WkFormElement {
             )}
           </ul>
           ${this.name
-            ? html`<input type="hidden" name=${this.name} .value=${this.value} />`
+            ? html`<input type="hidden" name=${this.name} .value=${this.#shownValue()} />`
             : null}
         </div>
       </div>

@@ -13,7 +13,8 @@ const meta: Meta = {
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
-    tags: attr("Property: string[]", { control: false }),
+    value: attr("Comma-separated tags. tags is the same list."),
+    tags: attr("Same list as value.", { control: false }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the field", {
@@ -27,7 +28,7 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-tag-field label="Labels" .tags=${["Draft", "Platform"]}></wk-tag-field>`,
+  render: () => html`<wk-tag-field label="Labels" value="Draft, Platform"></wk-tag-field>`,
 };
 
 export default meta;

@@ -26,4 +26,20 @@ describe("wk-file-drop", () => {
     await el.updateComplete;
     expect(el.files.map((file) => file.name)).to.deep.equal(["photo.png"]);
   });
+
+  it("injects files through value", async () => {
+    const note = new File(["hi"], "note.txt", { type: "text/plain" });
+    const photo = new File(["img"], "photo.png", { type: "image/png" });
+    const form = await fixture<HTMLFormElement>(html`
+      <form>
+        <wk-file-drop name="doc" accept="image/*" multiple></wk-file-drop>
+      </form>
+    `);
+    const el = form.querySelector("wk-file-drop") as WkFileDrop;
+    el.value = [note, photo];
+    await el.updateComplete;
+    expect(el.value.map((file) => file.name)).to.deep.equal(["photo.png"]);
+    expect(el.files.map((file) => file.name)).to.deep.equal(["photo.png"]);
+    expect((new FormData(form).get("doc") as File).name).to.equal("photo.png");
+  });
 });

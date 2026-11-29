@@ -11,12 +11,23 @@ export class WkCarousel extends WkElement {
   static properties = {
     items: { attribute: false },
     index: { type: Number },
+    value: { type: Number },
     label: { type: String },
   };
 
   declare items: WkCarouselItem[];
   declare index: number;
   declare label: string;
+
+  get value(): number {
+    return this.index;
+  }
+
+  set value(next: number) {
+    const index = Number(next);
+    if (!Number.isFinite(index) || index === this.index) return;
+    this.index = index;
+  }
 
   constructor() {
     super();

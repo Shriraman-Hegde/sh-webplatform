@@ -10,6 +10,7 @@ export class WkCommandPalette extends WkElement {
   static properties = {
     open: { type: Boolean, reflect: true },
     query: { type: String },
+    value: { type: String },
     commands: { attribute: false },
     activeIndex: { state: true },
   };
@@ -18,6 +19,16 @@ export class WkCommandPalette extends WkElement {
   declare query: string;
   declare commands: WkCommand[];
   declare activeIndex: number;
+
+  get value(): string {
+    return this.query;
+  }
+
+  set value(next: string) {
+    const query = next == null ? "" : String(next);
+    if (query === this.query) return;
+    this.query = query;
+  }
 
   constructor() {
     super();

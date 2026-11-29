@@ -12,6 +12,7 @@ const meta: Meta = {
   argTypes: {
     label: attr("Checkbox label.", { defaultValue: "" }),
     name: attr("Native name attribute.", { defaultValue: "" }),
+    value: attr("Submitted when checked.", { defaultValue: "on" }),
     checked: attr("Checked state.", {
       control: "boolean",
       defaultValue: "false",
@@ -22,6 +23,7 @@ const meta: Meta = {
   args: {
     label: "Mark as urgent",
     name: "urgent",
+    value: "on",
     checked: false,
     disabled: false,
   },
@@ -29,6 +31,7 @@ const meta: Meta = {
     <wk-checkbox
       label=${args.label}
       name=${args.name}
+      value=${args.value}
       .checked=${args.checked}
       ?disabled=${args.disabled}
     ></wk-checkbox>

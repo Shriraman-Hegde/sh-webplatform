@@ -3,17 +3,34 @@ import { WkElement } from "./wk-element.js";
 
 export type FormValue = string | File | FormData | null;
 
+function enabledControl(nodes: NodeListOf<Element>): HTMLElement | undefined {
+  for (const node of nodes) {
+    if (node instanceof HTMLInputElement && node.type === "hidden") continue;
+    if (
+      (node instanceof HTMLInputElement ||
+        node instanceof HTMLTextAreaElement ||
+        node instanceof HTMLSelectElement ||
+        node instanceof HTMLButtonElement) &&
+      !node.disabled
+    ) {
+      return node;
+    }
+  }
+  return undefined;
+}
+
 function cloneState(value: unknown): unknown {
+  if (typeof File !== "undefined" && value instanceof File) return value;
+  if (typeof Blob !== "undefined" && value instanceof Blob) return value;
   if (Array.isArray(value)) return value.map((item) => cloneState(item));
   if (value && typeof value === "object") return { ...(value as object) };
   return value;
 }
 
 export function listedFormValue(name: string, values: readonly string[]): FormData | null {
-  if (!values.length) return null;
+  if (!name || !values.length) return null;
   const data = new FormData();
-  const key = name || "value";
-  for (const value of values) data.append(key, value);
+  for (const value of values) data.append(name, value);
   return data;
 }
 
@@ -30,6 +47,8 @@ class FormSync implements ReactiveController {
 /**
  * Form-associated base. A native form reads the name attribute and `formValue()`,
  * resets through `formResetKeys()`, and sees `error` / `required` as validity.
+ * An empty name is omitted. List and file values are omitted too, rather than
+ * posted under a stand-in key.
  */
 export class WkFormElement extends WkElement {
   static formAssociated = true;
@@ -70,9 +89,18 @@ export class WkFormElement extends WkElement {
     return null;
   }
 
+  protected formReportsMissing(): boolean {
+    return true;
+  }
+
   protected formAnchor(): HTMLElement | undefined {
-    const node = this.shadowRoot?.querySelector("input, textarea, select, button");
-    return node instanceof HTMLElement ? node : undefined;
+    const root = this.shadowRoot;
+    if (!root) return undefined;
+    const field = enabledControl(root.querySelectorAll("input, textarea, select"));
+    if (field) return field;
+    const trigger = root.querySelector("button[part~='trigger'], button[part~='control']");
+    if (trigger instanceof HTMLButtonElement && !trigger.disabled) return trigger;
+    return enabledControl(root.querySelectorAll("button"));
   }
 
   syncForm(): void {
@@ -88,15 +116,25 @@ export class WkFormElement extends WkElement {
     const host = this as unknown as { error?: boolean; message?: string; disabled?: boolean };
     const anchor = host.disabled ? undefined : this.formAnchor();
     if (host.error) {
-      this.internals.setValidity({ customError: true }, host.message || "Invalid", anchor);
+      this.applyValidity({ customError: true }, host.message || "Invalid", anchor);
       return;
     }
     const empty = value == null || value === "" || (value instanceof FormData && [...value.values()].length === 0);
-    if (this.required && empty) {
-      this.internals.setValidity({ valueMissing: true }, host.message || "Please fill out this field.", anchor);
+    if (this.required && this.formReportsMissing() && empty) {
+      this.applyValidity({ valueMissing: true }, host.message || "Please fill out this field.", anchor);
       return;
     }
-    this.internals.setValidity({});
+    this.applyValidity({});
+  }
+
+  private applyValidity(flags: ValidityStateFlags, message = "", anchor?: HTMLElement): void {
+    const invalid = Object.values(flags).some(Boolean);
+    try {
+      if (invalid) this.internals.setValidity(flags, message, anchor);
+      else this.internals.setValidity({});
+    } catch {
+      this.internals.setValidity(invalid ? flags : {}, invalid ? message : "");
+    }
   }
 
   formDisabledCallback(disabled: boolean): void {

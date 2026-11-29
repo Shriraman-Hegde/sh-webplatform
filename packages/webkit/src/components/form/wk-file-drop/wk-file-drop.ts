@@ -14,6 +14,7 @@ export class WkFileDrop extends WkFormElement {
     ...fieldChromeProperties,
     accept: { type: String },
     multiple: { type: Boolean, reflect: true },
+    value: { attribute: false },
     files: { attribute: false },
   };
 
@@ -36,26 +37,28 @@ export class WkFileDrop extends WkFormElement {
     this.label = "Drop files";
     this.accept = "";
     this.multiple = false;
-    this.files = [];
+    this.value = [];
+  }
+
+  get value(): File[] {
+    return [...this.#blobs];
+  }
+
+  set value(next: File[] | FileList | null) {
+    this.#commit(next == null ? [] : [...next], false);
   }
 
   static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
 
   protected override formResetKeys(): readonly string[] {
-    return ["files"];
+    return ["value"];
   }
 
   protected override formValue() {
-    if (!this.#blobs.length) return null;
+    if (!this.name || !this.#blobs.length) return null;
     const data = new FormData();
-    const key = this.name || "file";
-    for (const file of this.#blobs) data.append(key, file);
+    for (const file of this.#blobs) data.append(this.name, file);
     return data;
-  }
-
-  override formResetCallback(): void {
-    this.#blobs = [];
-    super.formResetCallback();
   }
 
   private accepted(file: File): boolean {
@@ -70,18 +73,23 @@ export class WkFileDrop extends WkFormElement {
     });
   }
 
-  private take(list: FileList | null): void {
-    if (this.disabled) return;
-    const accepted = [...(list ?? [])].filter((file) => this.accepted(file));
+  #commit(list: readonly File[], notify: boolean): void {
+    const accepted = list.filter((file) => file instanceof File && this.accepted(file));
     this.#blobs = this.multiple ? accepted : accepted.slice(0, 1);
     this.files = this.#blobs.map((file) => ({ name: file.name, size: file.size, type: file.type }));
+    if (!notify) return;
     this.dispatchEvent(
       new CustomEvent("wk-change", {
-        detail: { files: this.files },
+        detail: { files: this.files, value: [...this.#blobs] },
         bubbles: true,
         composed: true,
       }),
     );
+  }
+
+  private take(list: FileList | null): void {
+    if (this.disabled) return;
+    this.#commit([...(list ?? [])], true);
   }
 
   render() {

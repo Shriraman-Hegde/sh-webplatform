@@ -19,6 +19,7 @@ export class WkButton extends WkFormElement {
     animated: { type: Boolean, reflect: true },
     type: { type: String, reflect: true },
     name: { type: String, reflect: true },
+    value: { type: String },
   };
 
   declare disabled: boolean;
@@ -31,6 +32,7 @@ export class WkButton extends WkFormElement {
   declare animated: boolean;
   declare type: "button" | "submit" | "reset";
   declare name: string;
+  declare value: string;
 
   constructor() {
     super();
@@ -44,6 +46,7 @@ export class WkButton extends WkFormElement {
     this.animated = true;
     this.type = "button";
     this.name = "";
+    this.value = "";
   }
 
   protected override formResetKeys(): readonly string[] {
@@ -54,9 +57,18 @@ export class WkButton extends WkFormElement {
     return null;
   }
 
+  protected override formReportsMissing(): boolean {
+    return false;
+  }
+
   private onPress(): void {
     if (this.disabled || this.loading) return;
-    if (this.type === "submit") this.internals.form?.requestSubmit();
+    if (this.type === "submit") {
+      this.internals.setFormValue(this.value);
+      this.internals.form?.requestSubmit();
+      this.internals.setFormValue(null);
+      return;
+    }
     if (this.type === "reset") this.internals.form?.reset();
   }
 
@@ -85,6 +97,7 @@ export class WkButton extends WkFormElement {
         part="control"
         ?disabled=${this.disabled || this.loading}
         type="button"
+        value=${this.value}
         @click=${this.onPress}
         aria-label=${this.iconOnly ? iconName || "Button" : nothing}
       >
