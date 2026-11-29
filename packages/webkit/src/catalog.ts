@@ -824,14 +824,26 @@ export const componentCatalog: ComponentDoc[] = [
   {
     tag: "wk-data-grid",
     summary:
-      "Sortable, filterable table. columns is { key, label, sortable?, filterable?, hidden? }[]. Header clicks emit wk-sort { key, direction }. Filter fields emit wk-filter { key, value, filters }. The column manager emits wk-columns { columns: visible keys in order, hidden }. part=table. Pagination stays on wk-pagination.",
+      "Table of columns and rows. Sorting, filtering, and the column manager stay on unless set to false. Download, pagination, selection, inner rows, and row drag stay off until set. Download builds the file in the browser. part=table.",
     example: `<wk-data-grid caption="Records"></wk-data-grid>`,
     attributes: [
-      { name: "caption", description: "Table caption" },
+      { name: "caption", description: "Table caption." },
+      { name: "sortable", description: "On unless set to false. A column also needs sortable. Emits wk-sort { key, direction }." },
+      { name: "filterable", description: "On unless set to false. A column also needs filterable. Search and removable chips emit wk-filter { key, value, values, filters }. value and filters stay comma-joined strings. values is the selected list." },
+      { name: "column-manager", description: "On unless set to false. Show, hide, and reorder columns. Drag the handle, or press Enter then ArrowLeft or ArrowRight. Set to false to hide it. Emits wk-columns { columns, hidden }." },
+      { name: "download", description: "Build a CSV or PDF in the browser and download it locally. The file includes the filtered rows and visible columns. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download." },
+      { name: "pagination", description: "Page the filtered rows. The footer sets rows per page. Emits wk-page { page, pages, pageSize }." },
+      { name: "page-size", description: "Rows per page when pagination is set. Default 10." },
+      { name: "page", description: "Current page, starting at 1." },
+      { name: "selectable", description: "Checkbox on each row. The header checkbox selects the current page. The footer selects every filtered row, including other pages and same-header child rows, and shows how many are selected. Emits wk-select { ids }." },
+      { name: "selected", description: "Property: string[] of selected row ids." },
+      { name: "inner-rows", description: "Expand a row. rows uses the outer headers. grid is a data grid with its own columns and the same optional features. Inner grid events are re-dispatched as wk-inner { id, event, detail }. Emits wk-expand { id, open }." },
+      { name: "open-ids", description: "Property openIds: string[] of expanded row ids." },
+      { name: "row-drag", description: "Reorder a row by dragging its handle, or press Enter then ArrowUp or ArrowDown. Handles stay disabled while a sort is active. Emits wk-rows { rows }." },
       { name: "columns", description: "Property: { key, label, sortable?, filterable?, hidden? }[]" },
-      { name: "rows", description: "Property: record[]" },
+      { name: "rows", description: "Property: { id?, uuid?, detail?, rows?, grid?, [column]: string }[]. The row element gets data-wk-row. A uuid already on the row is reused, and the grid does not add one to the object. rows is a child list only when it is an array, and grid is a nested grid only when it has columns and rows. String columns with those names stay cells." },
     ],
-    events: ["wk-sort", "wk-filter", "wk-columns"],
+    events: ["wk-sort", "wk-filter", "wk-columns", "wk-page", "wk-select", "wk-expand", "wk-rows", "wk-inner"],
   },
 ];
 

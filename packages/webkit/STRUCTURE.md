@@ -66,7 +66,18 @@ Follows [open-wc](https://github.com/open-wc/open-wc) practices for Lit web comp
 | `pnpm exec wk component get <tag>` | That catalog entry in the terminal |
 | MCP `get-component` | The same entry for an agent |
 
-`wk-data-table` paints `columns` and `rows` and does not sort or filter. `wk-data-grid` does. A header click emits `wk-sort` with `{ key, direction }`. A filter field emits `wk-filter` with `{ key, value, filters }`. The column manager emits `wk-columns` with `{ columns, hidden }`: `columns` is the visible keys in order, `hidden` is the hidden keys. Page changes stay on `wk-pagination`.
+`wk-data-table` paints `columns` and `rows` and does not sort or filter. `wk-data-grid` paints the same data. Sorting, filtering, and the column manager stay on unless set to false. Download, pagination, selection, inner rows, and row drag stay off until set. Download builds the file in the browser and does not send it anywhere.
+
+- `sortable` — on unless set to false. A column also sets `sortable`. The sort icon emits `wk-sort` with `{ key, direction }`.
+- `filterable` — on unless set to false. A column also sets `filterable`. Search narrows the values, selected values stay as removable chips, and the field emits `wk-filter` with `{ key, value, values, filters }`. `value` and each `filters` entry stay comma-joined strings. `values` is the selected list.
+- `column-manager` — on unless set to false. Show, hide, and reorder columns. Drag the handle, or press Enter then ArrowLeft or ArrowRight. Emits `wk-columns` with `{ columns, hidden }`.
+- `download` — CSV and PDF of the filtered rows and visible columns, built in the browser and saved locally. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download.
+- `pagination` — pages the filtered rows. `page` starts at 1. `page-size` defaults to 10, and the footer can change it. Emits `wk-page` with `{ page, pages, pageSize }`.
+- `selectable` — a checkbox on each row. `selected` is the selected ids. The header checkbox selects the current page. The footer selects every filtered row, including other pages and same-header child rows, and shows how many are selected. Emits `wk-select` with `{ ids }`.
+- `inner-rows` — a chevron expands a row. `openIds` is the expanded ids. `rows` lines up under the outer headers. `grid` is a data grid with its own columns and the same optional features. Inner grid events are re-dispatched as `wk-inner` with `{ id, event, detail }`. Emits `wk-expand` with `{ id, open }`.
+- `row-drag` — a handle reorders rows. Drag it, or press Enter then ArrowUp or ArrowDown. Handles stay disabled while a sort is active. Emits `wk-rows` with `{ rows }`.
+
+Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is reused. The grid does not add one to the row object. An expanded detail or inner grid points back with `data-wk-parent`.
 
 ## Form fields
 

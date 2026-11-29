@@ -1,7 +1,9 @@
-:host { display: block; }
-div {
+:host {
+  display: block;
   position: sticky;
   z-index: 2;
+}
+div {
   background: var(--wk-surface);
   border-bottom: 1px solid var(--wk-border);
   padding: var(--wk-space-3) var(--wk-space-4);
