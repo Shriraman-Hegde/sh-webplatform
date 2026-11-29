@@ -13,6 +13,7 @@ label {
   position: relative;
 }
 .box {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -30,6 +31,8 @@ label {
   border-color: var(--wk-accent);
 }
 .tag {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: var(--wk-space-1);
@@ -54,9 +57,8 @@ label {
   opacity: 0.55;
 }
 .trigger {
-  flex: 1;
-  min-width: 6rem;
-  min-height: 1.5rem;
+  position: absolute;
+  inset: 0;
   border: 0;
   background: transparent;
   color: var(--wk-ink);

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components";
 import { html } from "lit";
+import { WEBKIT_SELECT_PLACEMENTS } from "../../src/components/form/wk-select/wk-select.js";
 import "../../src/components/form/wk-multi-select/index.js";
 import { attr, componentDocs, disabledArg, sizeArg } from "../_helpers.js";
 
@@ -22,9 +23,9 @@ const meta: Meta = {
     size: sizeArg,
     placement: attr("Side the menu opens toward.", {
       control: "select",
-      options: ["bottom", "top", "start", "end"],
+      options: [...WEBKIT_SELECT_PLACEMENTS],
       defaultValue: "bottom",
-      type: '"bottom" | "top" | "start" | "end"',
+      type: WEBKIT_SELECT_PLACEMENTS.map((placement) => `"${placement}"`).join(" | "),
     }),
     hoist: attr("Paint the menu on the top layer.", {
       control: "boolean",
