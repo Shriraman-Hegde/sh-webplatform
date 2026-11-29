@@ -16,6 +16,7 @@ import "../../form/wk-checkbox/index.js";
 import "../../form/wk-radio-group/index.js";
 import "../../form/wk-select/index.js";
 import "../../form/wk-switch/index.js";
+import "../../form/wk-tag-field/index.js";
 import "../../form/wk-text-field/index.js";
 import "../../form/wk-textarea/index.js";
 import "../../layout/wk-accordion/index.js";
@@ -29,6 +30,7 @@ import "../../layout/wk-divider/index.js";
 import "../../layout/wk-icon/index.js";
 import "../../layout/wk-link/index.js";
 import "../../layout/wk-page-shell/index.js";
+import "../../layout/wk-segmented/index.js";
 import "../../layout/wk-progress/index.js";
 import "../../layout/wk-skeleton/index.js";
 import "../../layout/wk-spinner/index.js";
@@ -51,6 +53,7 @@ export class WkWorkbench extends WkElement {
     dialogOpen: { state: true },
     activeTab: { state: true },
     progress: { state: true },
+    posted: { state: true },
     openIds: { state: true },
     /** Opt-in: use wk-rich-text instead of plain textarea for notes. */
     richNotes: { state: true },
@@ -68,6 +71,7 @@ export class WkWorkbench extends WkElement {
   declare dialogOpen: boolean;
   declare activeTab: string;
   declare progress: number;
+  declare posted: string[];
   declare openIds: string[];
   declare richNotes: boolean;
 
@@ -85,6 +89,7 @@ export class WkWorkbench extends WkElement {
     this.dialogOpen = false;
     this.activeTab = "links";
     this.progress = 35;
+    this.posted = [];
     this.openIds = ["overview"];
     this.richNotes = false;
   }
@@ -108,6 +113,16 @@ export class WkWorkbench extends WkElement {
     this.mode = applyMode(mode);
   }
 
+  private onSubmit(event: Event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget as HTMLFormElement);
+    this.posted = [...data.entries()].map(([key, value]) =>
+      `${key}: ${value instanceof File ? value.name : String(value)}`,
+    );
+    this.bannerTone = "loading";
+    this.progress = Math.min(100, this.progress + 20);
+  }
+
   render() {
     return html`
       <wk-page-shell
@@ -115,32 +130,32 @@ export class WkWorkbench extends WkElement {
         subtitle="Synthetic demo page for webkit form + layout primitives"
       >
         <div slot="actions" class="toolbar">
-          <select
-            class="theme"
-            aria-label="Theme"
+          <wk-select
+            label="Theme"
+            size="sm"
+            hoist
             .value=${this.theme}
-            @change=${(e: Event) =>
-              this.setTheme(
-                (e.target as HTMLSelectElement).value as WebkitTheme,
-              )}
-          >
-            <option value="default">default</option>
-            <option value="warm">warm</option>
-            <option value="slate">slate</option>
-            <option value="forest">forest</option>
-          </select>
-          <select
-            class="mode"
-            aria-label="Mode"
+            .options=${[
+              { value: "default", label: "default" },
+              { value: "warm", label: "warm" },
+              { value: "slate", label: "slate" },
+              { value: "forest", label: "forest" },
+            ]}
+            @wk-change=${(e: CustomEvent<{ value: WebkitTheme }>) => {
+              this.setTheme(e.detail.value);
+            }}
+          ></wk-select>
+          <wk-segmented
+            label="Mode"
             .value=${this.mode}
-            @change=${(e: Event) =>
-              this.setMode(
-                (e.target as HTMLSelectElement).value as WebkitMode,
-              )}
-          >
-            <option value="day">day</option>
-            <option value="night">night</option>
-          </select>
+            .options=${[
+              { value: "day", label: "Day" },
+              { value: "night", label: "Night" },
+            ]}
+            @wk-change=${(e: CustomEvent<{ value: WebkitMode }>) => {
+              this.setMode(e.detail.value);
+            }}
+          ></wk-segmented>
         </div>
 
         <wk-breadcrumbs
@@ -164,6 +179,7 @@ export class WkWorkbench extends WkElement {
 
         <div class="grid">
           <wk-card heading="Request details">
+            <form @submit=${this.onSubmit}>
             <div class="meta">
               <wk-badge tone="accent" icon="edit">Draft</wk-badge>
               ${this.urgent
@@ -182,7 +198,6 @@ export class WkWorkbench extends WkElement {
               ></wk-text-field>
               <wk-switch
                 label="Rich text notes"
-                name="richNotes"
                 .checked=${this.richNotes}
                 @wk-change=${(e: CustomEvent<{ checked: boolean }>) => {
                   this.richNotes = e.detail.checked;
@@ -199,6 +214,7 @@ export class WkWorkbench extends WkElement {
                   this.notes = e.detail.value;
                 }}
               ></wk-textarea>
+              <wk-tag-field label="Labels" name="labels" value="Platform"></wk-tag-field>
               <wk-select
                 label="Team"
                 name="team"
@@ -230,6 +246,7 @@ export class WkWorkbench extends WkElement {
               <wk-checkbox
                 label="Mark as urgent"
                 name="urgent"
+                value="urgent"
                 .checked=${this.urgent}
                 @wk-change=${(e: CustomEvent<{ checked: boolean }>) => {
                   this.urgent = e.detail.checked;
@@ -238,6 +255,7 @@ export class WkWorkbench extends WkElement {
               <wk-switch
                 label="Email notifications"
                 name="notify"
+                value="yes"
                 .checked=${this.notify}
                 @wk-change=${(e: CustomEvent<{ checked: boolean }>) => {
                   this.notify = e.detail.checked;
@@ -246,15 +264,7 @@ export class WkWorkbench extends WkElement {
             </div>
             <div class="actions">
               <wk-tooltip content="Submit the sample request">
-                <wk-button
-                  variant="primary"
-                  icon="check"
-                  @click=${() => {
-                    this.bannerTone = "loading";
-                    this.progress = Math.min(100, this.progress + 20);
-                  }}
-                  >Submit</wk-button
-                >
+                <wk-button variant="primary" icon="check" type="submit">Submit</wk-button>
               </wk-tooltip>
               <wk-button
                 variant="secondary"
@@ -284,11 +294,19 @@ export class WkWorkbench extends WkElement {
                 ? html`<wk-spinner label="Working…"></wk-spinner>`
                 : null}
             </div>
+            ${this.posted.length
+              ? html`
+                  <ul class="posted">
+                    ${this.posted.map((line) => html`<li>${line}</li>`)}
+                  </ul>
+                `
+              : null}
             <wk-divider label="Progress"></wk-divider>
             <wk-progress
               label="Completion"
               .value=${this.progress}
             ></wk-progress>
+            </form>
           </wk-card>
 
           <wk-card heading="Linked items">

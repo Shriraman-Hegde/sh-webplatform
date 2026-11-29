@@ -884,7 +884,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-workbench",
-    summary: "Storybook composition of the kit. Not a control an app page should copy into a form.",
+    summary: "Storybook composition of the kit. The request card is a form and lists what it posts. Not a control an app page should copy.",
     example: `<wk-workbench></wk-workbench>`,
     attributes: [],
     events: [],
