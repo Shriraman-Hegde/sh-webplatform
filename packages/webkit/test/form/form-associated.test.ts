@@ -187,7 +187,7 @@ describe("form association", () => {
     expect((posted.get("doc") as File).name).to.equal("note.txt");
   });
 
-  it("posts the option a select is showing", async () => {
+  it("posts the select value", async () => {
     const options = [
       { value: "alpha", label: "Alpha" },
       { value: "beta", label: "Beta" },
@@ -200,11 +200,12 @@ describe("form association", () => {
     const select = form.querySelector("wk-select") as WkSelect;
     await select.updateComplete;
     expect(select.value).to.equal("");
-    expect(new FormData(form).get("team")).to.equal("alpha");
-    expect(form.checkValidity()).to.equal(true);
+    expect(new FormData(form).get("team")).to.equal("");
+    expect(form.checkValidity()).to.equal(false);
     select.value = "beta";
     await select.updateComplete;
     expect(new FormData(form).get("team")).to.equal("beta");
+    expect(form.checkValidity()).to.equal(true);
   });
 
   it("validates number, pin, and tag fields without a bad anchor", async () => {

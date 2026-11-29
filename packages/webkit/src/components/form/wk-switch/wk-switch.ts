@@ -41,7 +41,7 @@ export class WkSwitch extends WkFormElement {
     this.checked = (e.target as HTMLInputElement).checked;
     this.dispatchEvent(
       new CustomEvent("wk-change", {
-        detail: { checked: this.checked },
+        detail: { checked: this.checked, value: this.value },
         bubbles: true,
         composed: true,
       }),

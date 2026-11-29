@@ -1,6 +1,6 @@
 import { MCPServer } from "mcp-use";
 import { z } from "zod";
-import { webkitIconNames } from "./icon-names.js";
+import { iconSource, webkitIconNames } from "./icon-names.js";
 import { componentCatalog, themeGuide } from "../webkit/src/catalog.js";
 
 const server = new MCPServer({
@@ -98,13 +98,13 @@ server.tool(
   {
     name: "list-icons",
     description:
-      "List icon names the kit can render, including app glyphs such as calendar, mail, and lock.",
+      "List icon names the kit can render. The installed icon package wins. Kit glyphs fill names that package does not ship.",
     inputSchema: z.object({}),
     outputSchema: z.object({ icons: z.array(z.string()) }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   async () => ({
-    content: [{ type: "text", text: webkitIconNames.join(", ") }],
+    content: [{ type: "text", text: webkitIconNames.map((name) => `${name} (${iconSource(name)})`).join("\n") }],
     structuredContent: { icons: [...webkitIconNames] },
   }),
 );
