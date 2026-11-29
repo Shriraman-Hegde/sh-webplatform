@@ -69,7 +69,7 @@ Follows [open-wc](https://github.com/open-wc/open-wc) practices for Lit web comp
 `wk-data-table` paints `columns` and `rows` and does not sort or filter. `wk-data-grid` paints the same data. Each option stays off until its attribute is set.
 
 - `sortable` — a column also sets `sortable`. The sort icon emits `wk-sort` with `{ key, direction }`.
-- `filterable` — a column also sets `filterable`. Search narrows the values, selected values stay as removable chips, and the field emits `wk-filter` with `{ key, values, filters }`.
+- `filterable` — a column also sets `filterable`. Search narrows the values, selected values stay as removable chips, and the field emits `wk-filter` with `{ key, value, values, filters }`. `value` and each `filters` entry stay comma-joined strings. `values` is the selected list.
 - `column-manager` — show, hide, and reorder columns. Drag the handle, or press Enter then ArrowLeft or ArrowRight. Emits `wk-columns` with `{ columns, hidden }`.
 - `download` — CSV and PDF of the filtered rows and visible columns. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download.
 - `pagination` — pages the filtered rows. `page` starts at 1. `page-size` defaults to 10, and the footer can change it. Emits `wk-page` with `{ page, pages, pageSize }`.

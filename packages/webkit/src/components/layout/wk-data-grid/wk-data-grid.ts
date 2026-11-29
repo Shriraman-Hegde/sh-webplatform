@@ -427,9 +427,10 @@ export class WkDataGrid extends WkElement {
     const current = this.filters[key] ?? [];
     const values = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
     this.filters = { ...this.filters, [key]: values };
+    const filters = Object.fromEntries(Object.entries(this.filters).map(([name, selected]) => [name, selected.join(",")]));
     this.dispatchEvent(
       new CustomEvent("wk-filter", {
-        detail: { key, values, filters: { ...this.filters } },
+        detail: { key, value: values.join(","), values, filters },
         bubbles: true,
         composed: true,
       }),

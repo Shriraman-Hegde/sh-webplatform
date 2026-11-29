@@ -97,8 +97,8 @@ describe("wk-data-grid", () => {
 
   it("filters rows by the selected values", async () => {
     const el = await grid();
-    let filtered = { key: "", values: [] as string[] };
-    el.addEventListener("wk-filter", ((event: CustomEvent<{ key: string; values: string[] }>) => {
+    let filtered = { key: "", value: "", values: [] as string[], filters: {} as Record<string, string> };
+    el.addEventListener("wk-filter", ((event: CustomEvent<{ key: string; value: string; values: string[]; filters: Record<string, string> }>) => {
       filtered = event.detail;
     }) as EventListener);
     (el.shadowRoot?.querySelector("button.filter[aria-label='Filter Team']") as HTMLButtonElement).click();
@@ -111,12 +111,15 @@ describe("wk-data-grid", () => {
     await el.updateComplete;
     let cells = [...(el.shadowRoot?.querySelectorAll("tbody td") ?? [])].map((cell) => cell.textContent);
     expect(cells).to.deep.equal(["Grace", "Design", "Closed"]);
-    expect(filtered).to.deep.include({ key: "team", values: ["Design"] });
+    expect(filtered).to.deep.include({ key: "team", value: "Design", values: ["Design"] });
+    expect(filtered.filters.team).to.equal("Design");
     (option("Platform")?.querySelector("input") as HTMLInputElement).click();
     await el.updateComplete;
     cells = [...(el.shadowRoot?.querySelectorAll("tbody td") ?? [])].map((cell) => cell.textContent);
     expect(cells).to.deep.equal(["Ada", "Platform", "Open", "Grace", "Design", "Closed"]);
     expect(filtered.values).to.deep.equal(["Design", "Platform"]);
+    expect(filtered.value).to.equal("Design,Platform");
+    expect(filtered.filters.team).to.equal("Design,Platform");
     const search = el.shadowRoot?.querySelector(
       ".choices[data-key='team'] input[type='search']",
     ) as HTMLInputElement;
@@ -135,6 +138,8 @@ describe("wk-data-grid", () => {
     await el.updateComplete;
     cells = [...(el.shadowRoot?.querySelectorAll("tbody td") ?? [])].map((cell) => cell.textContent);
     expect(cells).to.deep.equal(["Ada", "Platform", "Open"]);
+    expect(filtered.value).to.equal("Platform");
+    expect(filtered.filters.team).to.equal("Platform");
     expect(el.shadowRoot?.querySelector("button[aria-label='Remove Design']")).to.equal(null);
   });
 

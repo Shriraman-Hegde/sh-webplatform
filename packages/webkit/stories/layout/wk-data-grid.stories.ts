@@ -106,7 +106,7 @@ const meta: Meta = {
       type: "boolean",
       defaultValue: "false",
     }),
-    filterable: attr("Show filter controls. A column also needs filterable. Emits wk-filter { key, values, filters }.", {
+    filterable: attr("Show filter controls. A column also needs filterable. Emits wk-filter { key, value, values, filters }. value is the selected values joined by commas.", {
       control: "boolean",
       type: "boolean",
       defaultValue: "false",
@@ -191,7 +191,7 @@ export const Sorting: Story = {
 
 export const Filtering: Story = {
   args: { filterable: true },
-  parameters: story("filterable opens a multi-select on columns that also set filterable. Search narrows the values, selected values stay as removable chips, and the field emits wk-filter with { key, values, filters }."),
+  parameters: story("filterable opens a multi-select on columns that also set filterable. Search narrows the values, selected values stay as removable chips, and the field emits wk-filter with { key, value, values, filters }. value is the selected values joined by commas."),
 };
 
 export const ColumnManager: Story = {

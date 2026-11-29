@@ -829,7 +829,7 @@ export const componentCatalog: ComponentDoc[] = [
     attributes: [
       { name: "caption", description: "Table caption." },
       { name: "sortable", description: "Show sort controls. A column also needs sortable. Emits wk-sort { key, direction }." },
-      { name: "filterable", description: "Show filter controls. A column also needs filterable. Search and removable chips emit wk-filter { key, values, filters }." },
+      { name: "filterable", description: "Show filter controls. A column also needs filterable. Search and removable chips emit wk-filter { key, value, values, filters }. value and filters stay comma-joined strings. values is the selected list." },
       { name: "column-manager", description: "Show, hide, and reorder columns. Drag the handle, or press Enter then ArrowLeft or ArrowRight. Emits wk-columns { columns, hidden }." },
       { name: "download", description: "Save the filtered rows and visible columns as CSV or PDF. Child rows that share the headers are included, with a Parent column. An inner grid keeps its own download." },
       { name: "pagination", description: "Page the filtered rows. The footer sets rows per page. Emits wk-page { page, pages, pageSize }." },
