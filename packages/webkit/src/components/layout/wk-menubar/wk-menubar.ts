@@ -4,7 +4,6 @@ import wkStyles from "../../../styles/components/wk-menubar.css";
 import { WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
-import type { WkMenuItem } from "../wk-menu/wk-menu.js";
 
 export type WkMenuBarCommand = {
   type?: "command";
@@ -23,7 +22,9 @@ export type WkMenuBarItem = { id: string; label: string; items: Array<WkMenuBarC
 const gap = 4;
 let barSerial = 0;
 
-function isSeparator(item: WkMenuItem | { type: "separator" } | WkMenuBarCommand): boolean {
+type WkMenuBarEntry = WkMenuBarCommand | { type: "separator" };
+
+function isSeparator(item: WkMenuBarEntry): item is { type: "separator" } {
   return item.type === "separator" || ("separator" in item && item.separator === true);
 }
 
