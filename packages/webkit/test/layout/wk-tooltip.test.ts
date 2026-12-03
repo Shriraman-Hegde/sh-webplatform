@@ -11,5 +11,11 @@ describe("wk-tooltip", () => {
     `);
     const tip = el.shadowRoot?.querySelector('[role="tooltip"]');
     expect(tip?.textContent?.trim()).to.equal("Hint text");
+    expect(tip?.getAttribute("aria-hidden")).to.equal("true");
+    const button = el.querySelector("button");
+    el.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await el.updateComplete;
+    expect(tip?.getAttribute("aria-hidden")).to.equal("false");
+    expect(button?.getAttribute("aria-describedby")).to.equal(tip?.id);
   });
 });

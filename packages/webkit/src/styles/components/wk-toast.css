@@ -3,7 +3,7 @@
   position: fixed;
   z-index: 30;
   right: var(--wk-space-4);
-  bottom: var(--wk-space-4);
+  bottom: calc(var(--wk-space-4) + var(--wk-toast-slot, 0) * 5.5rem);
   max-width: min(22rem, calc(100vw - 2rem));
 }
 :host([open]) {

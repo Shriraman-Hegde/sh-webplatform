@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readStringList } from "../../webkit/src/icons/read-name-list.ts";
 import { execute, type Io } from "./execute.ts";
 import { iconSource } from "./icons.ts";
 
@@ -51,9 +55,19 @@ describe("wk", () => {
   it("returns JSON for a component", () => {
     const result = run(["component", "get", "wk-pagination", "--json"]);
     assert.equal(result.code, 0);
-    const body = JSON.parse(result.stdout) as { tag: string; events: string[] };
+    const body = JSON.parse(result.stdout) as { tag: string; events: { name: string; detail: string }[] };
     assert.equal(body.tag, "wk-pagination");
-    assert.deepEqual(body.events, ["wk-change"]);
+    assert.deepEqual(body.events, [{ name: "wk-change", detail: "{ page }" }]);
+  });
+
+  it("prints event detail, omits the workbench, and names registerMessages", () => {
+    const menu = run(["component", "get", "wk-menu"]);
+    assert.match(menu.stdout, /wk-select/);
+    assert.match(menu.stdout, /\{ value \}/);
+    const list = run(["component", "list"]);
+    assert.doesNotMatch(list.stdout, /wk-workbench/);
+    const theme = run(["theme", "show"]);
+    assert.match(theme.stdout, /registerMessages/);
   });
 
   it("fails with an example when the tag is missing", () => {
@@ -77,6 +91,11 @@ describe("wk", () => {
 
     const check = run(["icon", "get", "check"]);
     assert.match(check.stdout, /source: packaged/);
+
+    const dir = mkdtempSync(path.join(tmpdir(), "wk-icons-"));
+    const file = path.join(dir, "names.js");
+    writeFileSync(file, 'export const generatedIconNames = ["a", "foo]bar", "b"];\n');
+    assert.deepEqual(readStringList(file, "export const generatedIconNames = "), ["a", "foo]bar", "b"]);
 
     const missing = run(["icon", "get", "no-such-icon"]);
     assert.equal(missing.code, 1);

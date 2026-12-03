@@ -71,7 +71,7 @@ export class WkPagination extends WkElement {
           ?disabled=${this.page <= 1}
           @click=${() => this.go(this.page - 1)}
         >
-          <wk-icon name="chevron-left" size="sm"></wk-icon>
+          <wk-icon class="dir" name="chevron-left" size="sm"></wk-icon>
           <span>${this.text("previous")}</span>
         </button>
         ${items[0] > 1
@@ -102,7 +102,7 @@ export class WkPagination extends WkElement {
           @click=${() => this.go(this.page + 1)}
         >
           <span>${this.text("next")}</span>
-          <wk-icon name="chevron-right" size="sm"></wk-icon>
+          <wk-icon class="dir" name="chevron-right" size="sm"></wk-icon>
         </button>
       </nav>
     `;

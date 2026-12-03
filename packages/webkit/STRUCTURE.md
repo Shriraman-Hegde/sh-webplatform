@@ -125,7 +125,9 @@ Tags stay `wk-*`. `defineElement` is the shared loader: the first registration w
 
 ### `composite/`
 
-`wk-workbench` — Storybook composition of the kit. Not a control an app page should copy into a form.
+`wk-workbench` — Storybook composition of the kit. Not a control an app page should copy into a form. It is not in the component catalog.
+
+`wk-data-table`, `wk-status-banner`, and `wk-hover-card` stay for pages that already use them. Do not add features to them. Use `wk-data-grid`, `wk-empty` or `wk-alert`, and `wk-popover` for new work.
 
 ## Shadow root
 

@@ -1,4 +1,5 @@
 :host { display: inline-block; }
+:host(:dir(rtl)) .dir { transform: scaleX(-1); }
 div[part="calendar"], :host > div {
   display: grid;
   gap: var(--wk-space-2);

@@ -3,6 +3,7 @@
   font-family: var(--wk-font-sans);
   color: var(--wk-ink);
 }
+:host(:dir(rtl)) .dir { transform: scaleX(-1); }
 :host([hidden]) { display: none; }
 .frame { display: grid; gap: var(--wk-space-3); }
 .tools { display: flex; justify-content: flex-end; gap: var(--wk-space-2); margin-inline-start: auto; }

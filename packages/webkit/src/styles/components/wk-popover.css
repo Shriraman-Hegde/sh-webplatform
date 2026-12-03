@@ -27,4 +27,13 @@
   box-shadow: var(--wk-shadow-md);
   min-width: 16rem;
   max-width: min(20rem, calc(100vw - 1rem));
+  transition:
+    opacity var(--wk-ease),
+    transform var(--wk-ease);
+}
+@starting-style {
+  .panel:popover-open {
+    opacity: calc(1 - var(--wk-motion, 1));
+    transform: translateY(calc(-4px * var(--wk-motion, 1)));
+  }
 }

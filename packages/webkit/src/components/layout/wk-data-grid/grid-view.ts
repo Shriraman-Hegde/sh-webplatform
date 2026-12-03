@@ -2,13 +2,91 @@ import { html, nothing, type TemplateResult } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
+import type { MessageKey } from "../../../base/index.js";
 import { cellText, childGrid, childRows, detailText } from "./grid-model.js";
 import type { WkGridColumn, WkGridRow, WkGridSpec } from "./grid-model.js";
 
-/** The data grid instance. Painting stays in this file; state stays on the class. */
-type GridView = any;
+type GridSheet = {
+  columns: WkGridColumn[];
+  matched: WkGridRow[];
+  rows: WkGridRow[];
+  pages: number;
+  span: number;
+  pageIds: string[];
+  picked: number;
+  allPicked: boolean;
+  rangeStart: number;
+  rangeEnd: number;
+  empty: string;
+};
 
-function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec, span: number) {
+/** Members the view reads. The class keeps these private and asserts once at the call. */
+export type GridHost = {
+  sheet: GridSheet;
+  order: string[];
+  caption: string;
+  columnManager: boolean;
+  download: boolean;
+  rowDrag: boolean;
+  sortKey: string;
+  selectable: boolean;
+  innerRows: boolean;
+  pagination: boolean;
+  selected: string[];
+  openIds: string[];
+  lifted: string;
+  hiddenKeys: string[];
+  managerOpen: boolean;
+  downloadOpen: boolean;
+  openFilters: string[];
+  queries: Record<string, string>;
+  filters: Record<string, string[]>;
+  sortDirection: "asc" | "desc";
+  page: number;
+  pageSize: number;
+  text: (key: MessageKey, vars?: Record<string, string | number>) => string;
+  rowKey: (row: WkGridRow) => string;
+  rowUuid: (row: WkGridRow, seen?: Set<string>) => string;
+  reorderLocked: () => boolean;
+  clearSort: () => void;
+  columnByKey: (key: string) => WkGridColumn | undefined;
+  canSort: (column: WkGridColumn) => boolean;
+  canFilter: (column: WkGridColumn) => boolean;
+  matchingChoices: (key: string) => string[];
+  sizeChoices: () => number[];
+  knownIds: (list: WkGridRow[]) => string[];
+  togglePage: (on: boolean, ids: string[]) => void;
+  selectFiltered: () => void;
+  onPageSize: (event: Event) => void;
+  onPage: (event: CustomEvent<{ page: number }>) => void;
+  toggleRow: (id: string) => void;
+  toggleInner: (id: string) => void;
+  toggleColumn: (key: string) => void;
+  toggleFilter: (key: string) => void;
+  onFilterToggle: (key: string) => void;
+  pick: (key: string, value: string) => void;
+  search: (key: string, value: string) => void;
+  sort: (key: string) => void;
+  exportAs: (kind: "csv" | "pdf") => void;
+  onDownloadToggle: () => void;
+  onToggle: () => void;
+  onDragOver: (event: DragEvent) => void;
+  onDragLeave: (event: DragEvent) => void;
+  onDrop: (key: string, event: DragEvent) => void;
+  onDragStart: (key: string, event: DragEvent) => void;
+  onDragEnd: () => void;
+  onColumnKey: (key: string, event: KeyboardEvent) => void;
+  onRowDragStart: (id: string, event: DragEvent) => void;
+  onRowDragEnd: () => void;
+  onRowDragOver: (event: DragEvent) => void;
+  onRowDragLeave: (event: DragEvent) => void;
+  onRowDrop: (id: string, event: DragEvent) => void;
+  onRowKey: (id: string, event: KeyboardEvent) => void;
+  onSearchKey: (key: string, event: KeyboardEvent) => void;
+  relayInner: (id: string, event: Event) => void;
+};
+
+function renderNested(host: GridHost, id: string, uuid: string, grid: WkGridSpec, span: number) {
     const relay = (event: Event) => host.relayInner(id, event);
     return html`<tr class="inner" data-wk-parent=${uuid}>
       <td
@@ -40,7 +118,7 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
     </tr>`;
   }
 
-  function renderGridRow(host: GridView, row: WkGridRow, columns: WkGridColumn[], span: number, depth: number): TemplateResult {
+  function renderGridRow(host: GridHost, row: WkGridRow, columns: WkGridColumn[], span: number, depth: number): TemplateResult {
     const id = host.rowKey(row);
     const uuid = host.rowUuid(row);
     const name = cellText(row, columns[0]?.key ?? "") || id;
@@ -98,7 +176,7 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
                     aria-label=${open ? host.text("hideDetails", { name }) : host.text("showDetails", { name })}
                     @click=${() => host.toggleInner(id)}
                   >
-                    <wk-icon name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>
+                    <wk-icon class=${open ? "" : "dir"} name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>
                   </button>`
                 : nothing}
             </td>`
@@ -119,22 +197,9 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
     `;
   }
 
-export function renderDataGrid(host: GridView) {
-    const sheet = host.sheet as {
-      columns: WkGridColumn[];
-      matched: WkGridRow[];
-      rows: WkGridRow[];
-      pages: number;
-      span: number;
-      pageIds: string[];
-      picked: number;
-      allPicked: boolean;
-      rangeStart: number;
-      rangeEnd: number;
-      empty: string;
-    };
-    const { columns, matched, rows, pages, span, pageIds, picked, allPicked, rangeStart, rangeEnd, empty } = sheet;
-    const order = host.order as string[];
+export function renderDataGrid(host: GridHost) {
+    const { columns, matched, rows, pages, span, pageIds, picked, allPicked, rangeStart, rangeEnd, empty } = host.sheet;
+    const order = host.order;
     return html`
       <div class="frame">
         <div class="sheet">

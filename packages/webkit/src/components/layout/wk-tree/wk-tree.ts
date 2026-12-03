@@ -111,7 +111,7 @@ export class WkTree extends WkElement {
         <button type="button" data-id=${node.id} @click=${() => this.select(node)}>
           <span class="mark" aria-hidden="true">
             ${hasChildren
-              ? html`<wk-icon name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>`
+              ? html`<wk-icon class=${open ? "" : "dir"} name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>`
               : nothing}
           </span>
           ${icon ? html`<wk-icon name=${icon} size="sm"></wk-icon>` : nothing}

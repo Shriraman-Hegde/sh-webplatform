@@ -5,7 +5,7 @@ import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 import "../wk-pagination/index.js";
 import { saveFile, tableCsv, tablePdf } from "./export-table.js";
-import { renderDataGrid } from "./grid-view.js";
+import { renderDataGrid, type GridHost } from "./grid-view.js";
 
 import {
   cellText,
@@ -962,7 +962,7 @@ export class WkDataGrid extends WkElement {
   }
 
   render() {
-    return renderDataGrid(this);
+    return renderDataGrid(this as unknown as GridHost);
   }
 }
 

@@ -177,9 +177,9 @@ export class WkCalendar extends WkElement {
         <div class="bar">
           <span class="nav">
             ${this.view === "days"
-              ? html`<button type="button" aria-label=${this.text("previousYear")} @click=${() => this.shiftYear(-1)}><wk-icon name="chevrons-left" size="sm"></wk-icon></button>`
+              ? html`<button type="button" aria-label=${this.text("previousYear")} @click=${() => this.shiftYear(-1)}><wk-icon class="dir" name="chevrons-left" size="sm"></wk-icon></button>`
               : null}
-            <button type="button" aria-label=${previous} @click=${() => this.shift(-1)}><wk-icon name="chevron-left" size="sm"></wk-icon></button>
+            <button type="button" aria-label=${previous} @click=${() => this.shift(-1)}><wk-icon class="dir" name="chevron-left" size="sm"></wk-icon></button>
           </span>
           <span class="title">
             <button
@@ -196,9 +196,9 @@ export class WkCalendar extends WkElement {
             >${this.year}</button>
           </span>
           <span class="nav">
-            <button type="button" aria-label=${next} @click=${() => this.shift(1)}><wk-icon name="chevron-right" size="sm"></wk-icon></button>
+            <button type="button" aria-label=${next} @click=${() => this.shift(1)}><wk-icon class="dir" name="chevron-right" size="sm"></wk-icon></button>
             ${this.view === "days"
-              ? html`<button type="button" aria-label=${this.text("nextYear")} @click=${() => this.shiftYear(1)}><wk-icon name="chevrons-right" size="sm"></wk-icon></button>`
+              ? html`<button type="button" aria-label=${this.text("nextYear")} @click=${() => this.shiftYear(1)}><wk-icon class="dir" name="chevrons-right" size="sm"></wk-icon></button>`
               : null}
           </span>
         </div>

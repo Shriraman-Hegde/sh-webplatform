@@ -61,11 +61,11 @@ export class WkCarousel extends WkElement {
         </div>
         <div class="controls">
           <button type="button" aria-label=${this.text("previousSlide")} @click=${() => this.go(-1)}>
-            <wk-icon name="chevron-left" size="sm"></wk-icon>
+            <wk-icon class="dir" name="chevron-left" size="sm"></wk-icon>
           </button>
           <span>${this.items.length ? this.index + 1 : 0} / ${this.items.length}</span>
           <button type="button" aria-label=${this.text("nextSlide")} @click=${() => this.go(1)}>
-            <wk-icon name="chevron-right" size="sm"></wk-icon>
+            <wk-icon class="dir" name="chevron-right" size="sm"></wk-icon>
           </button>
         </div>
       </section>
