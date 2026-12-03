@@ -7,7 +7,9 @@ const meta: Meta = {
   title: "Layout/Pagination",
   component: "wk-pagination",
   tags: ["autodocs"],
-  parameters: componentDocs("Page through a list. Fires wk-change with the next page."),
+  parameters: componentDocs(
+    "Page through a list. Previous and Next include chevrons. Fires wk-change with the next page.",
+  ),
   argTypes: {
     page: attr("Current page, starting at 1.", {
       control: "number",

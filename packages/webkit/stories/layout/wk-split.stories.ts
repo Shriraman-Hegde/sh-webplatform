@@ -8,12 +8,23 @@ const meta: Meta = {
   component: "wk-split",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Two panes. Slots primary and secondary. position is a percent from 20 to 80.",
+    "Two panes. Slots primary and secondary. orientation is horizontal or vertical. position is a percent from 20 to 80. Arrow keys move the divider.",
   ),
   argTypes: {
+    orientation: attr("horizontal | vertical. Horizontal places the panes side by side", {
+      control: "select",
+      options: ["horizontal", "vertical"],
+      defaultValue: "horizontal",
+    }),
     position: attr("Divider percent"),
   },
-  render: () => html`<wk-split position="40"><div slot="primary">List</div><div slot="secondary">Detail</div></wk-split>`,
+  args: { orientation: "horizontal", position: 40 },
+  render: (args) => html`
+    <wk-split orientation=${args.orientation} position=${args.position}>
+      <div slot="primary">List</div>
+      <div slot="secondary">Detail</div>
+    </wk-split>
+  `,
 };
 
 export default meta;

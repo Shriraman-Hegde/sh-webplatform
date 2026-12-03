@@ -42,4 +42,36 @@ describe("wk-file-drop", () => {
     expect(el.files.map((file) => file.name)).to.deep.equal(["photo.png"]);
     expect((new FormData(form).get("doc") as File).name).to.equal("photo.png");
   });
+
+  it("shows an icon only when one is named", async () => {
+    const plain = await fixture<WkFileDrop>(html`<wk-file-drop label="Attach"></wk-file-drop>`);
+    const marked = await fixture<WkFileDrop>(html`<wk-file-drop label="Attach" icon="upload"></wk-file-drop>`);
+    expect(plain.shadowRoot?.querySelector("wk-icon")).to.equal(null);
+    expect(marked.shadowRoot?.querySelector("wk-icon")?.getAttribute("name")).to.equal("upload");
+  });
+
+  it("ignores a drop until drop is set", async () => {
+    const el = await fixture<WkFileDrop>(html`<wk-file-drop label="Attach"></wk-file-drop>`);
+    const label = el.shadowRoot?.querySelector("label") as HTMLElement;
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["note"], "brief.txt", { type: "text/plain" }));
+    const event = new DragEvent("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", { value: transfer });
+    label.dispatchEvent(event);
+    await el.updateComplete;
+    expect(el.files).to.deep.equal([]);
+    expect(el.hasAttribute("drop")).to.equal(false);
+  });
+
+  it("records a dropped file when drop is set", async () => {
+    const el = await fixture<WkFileDrop>(html`<wk-file-drop label="Attach" drop></wk-file-drop>`);
+    const label = el.shadowRoot?.querySelector("label") as HTMLElement;
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["note"], "brief.txt", { type: "text/plain" }));
+    const event = new DragEvent("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", { value: transfer });
+    label.dispatchEvent(event);
+    await el.updateComplete;
+    expect(el.files.map((file) => file.name)).to.deep.equal(["brief.txt"]);
+  });
 });

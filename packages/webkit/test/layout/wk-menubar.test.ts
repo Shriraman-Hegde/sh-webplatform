@@ -19,5 +19,56 @@ describe("wk-menubar", () => {
     }) as EventListener);
     item.click();
     expect(value).to.equal("new");
+    expect(el.open).to.equal("");
+  });
+
+  it("skips a disabled item and a separator", async () => {
+    const el = await fixture<WkMenubar>(html`
+      <wk-menubar
+        .menus=${[{
+          id: "edit",
+          label: "Edit",
+          items: [
+            { value: "undo", label: "Undo" },
+            { separator: true },
+            { value: "redo", label: "Redo", disabled: true },
+          ],
+        }]}
+      ></wk-menubar>
+    `);
+    (el.shadowRoot?.querySelector(".trigger") as HTMLButtonElement).click();
+    await el.updateComplete;
+    const items = [...(el.shadowRoot?.querySelectorAll(".panel [role=menuitem]") ?? [])] as HTMLButtonElement[];
+    expect(items).to.have.length(2);
+    expect(el.shadowRoot?.querySelector("[role=separator]")).to.exist;
+    let value = "";
+    el.addEventListener("wk-select", ((event: CustomEvent<{ value: string }>) => {
+      value = event.detail.value;
+    }) as EventListener);
+    items[1]?.click();
+    expect(value).to.equal("");
+    expect(el.open).to.equal("edit");
+  });
+
+  it("moves to the next menu with the arrow keys", async () => {
+    const el = await fixture<WkMenubar>(html`
+      <wk-menubar
+        .menus=${[
+          { id: "file", label: "File", items: [{ value: "new", label: "New" }] },
+          { id: "edit", label: "Edit", items: [{ value: "copy", label: "Copy" }] },
+        ]}
+      ></wk-menubar>
+    `);
+    const file = el.shadowRoot?.querySelector(".trigger") as HTMLButtonElement;
+    file.focus();
+    file.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    await el.updateComplete;
+    expect(el.open).to.equal("file");
+    expect(el.shadowRoot?.activeElement?.textContent).to.include("New");
+    (el.shadowRoot?.activeElement as HTMLElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await el.updateComplete;
+    expect(el.open).to.equal("edit");
   });
 });

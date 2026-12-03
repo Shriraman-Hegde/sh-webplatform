@@ -1,1 +1,1 @@
-export { WkMenu } from "./wk-menu.js";
+export { WkMenu, type WkMenuItem } from "./wk-menu.js";

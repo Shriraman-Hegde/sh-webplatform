@@ -10,12 +10,13 @@ const meta: Meta = {
   parameters: componentDocs(
     "Sticky bar. part=bar. offset is the top offset.",
   ),
+  args: { offset: "0px" },
   argTypes: {
     offset: attr("CSS top offset. Default 0px"),
   },
-  render: () => html`
+  render: (args) => html`
     <div style="height: 8rem; overflow: auto">
-      <wk-sticky offset="0px">Section</wk-sticky>
+      <wk-sticky offset=${args.offset}>Section</wk-sticky>
       <div style="height: 16rem; padding: 1rem 0">Body</div>
     </div>
   `,

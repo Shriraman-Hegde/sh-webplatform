@@ -15,7 +15,14 @@ const meta: Meta = {
     value: attr("Selected value"),
     options: attr("Property: { value, label }[]", { control: false }),
   },
-  render: () => html`<wk-segmented label="View" value="list" .options=${[{ value: "list", label: "List" }, { value: "board", label: "Board" }]}></wk-segmented>`,
+  args: { label: "View", value: "list" },
+  render: (args) => html`
+    <wk-segmented
+      label=${args.label}
+      value=${args.value}
+      .options=${[{ value: "list", label: "List" }, { value: "board", label: "Board" }]}
+    ></wk-segmented>
+  `,
 };
 
 export default meta;

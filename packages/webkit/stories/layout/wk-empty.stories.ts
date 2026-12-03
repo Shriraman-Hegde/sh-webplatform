@@ -8,10 +8,12 @@ const meta: Meta = {
   title: "Layout/Empty",
   component: "wk-empty",
   tags: ["autodocs"],
-  parameters: componentDocs("Empty state with an icon, a heading, body text, and an actions slot."),
+  parameters: componentDocs(
+    "Empty state. icon is optional. Empty body and actions slots take no space.",
+  ),
   argTypes: {
     heading: attr("Heading.", { defaultValue: "No records" }),
-    icon: attr("Icon name.", { defaultValue: "search" }),
+    icon: attr("Optional icon name. Blank hides the glyph.", { defaultValue: "search" }),
   },
   args: { heading: "No records", icon: "search" },
   render: (args) => html`

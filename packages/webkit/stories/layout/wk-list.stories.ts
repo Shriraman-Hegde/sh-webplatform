@@ -14,7 +14,13 @@ const meta: Meta = {
     label: attr("Accessible name"),
     items: attr("Property: { id, label, detail?, icon? }[]", { control: false }),
   },
-  render: () => html`<wk-list label="Records" .items=${[{ id: "ada", label: "Ada", detail: "Platform" }, { id: "grace", label: "Grace", detail: "Design" }]}></wk-list>`,
+  args: { label: "Records" },
+  render: (args) => html`
+    <wk-list
+      label=${args.label}
+      .items=${[{ id: "ada", label: "Ada", detail: "Platform" }, { id: "grace", label: "Grace", detail: "Design" }]}
+    ></wk-list>
+  `,
 };
 
 export default meta;

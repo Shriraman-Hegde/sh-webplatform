@@ -10,6 +10,17 @@ const meta: Meta = {
   parameters: componentDocs(
     "Password field with a reveal toggle. part=control and part=reveal.",
   ),
+  args: {
+    label: "Password",
+    name: "",
+    value: "secret",
+    revealed: false,
+    size: "md",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
@@ -19,7 +30,7 @@ const meta: Meta = {
       defaultValue: "false",
       type: "boolean",
     }),
-    size: attr("sm | md | lg"),
+    size: attr("sm | md | lg", { control: "select", options: ["sm", "md", "lg"], defaultValue: "md" }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the field", {
@@ -33,7 +44,19 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-password-field label="Password" value="secret"></wk-password-field>`,
+  render: (args) => html`
+    <wk-password-field
+      label=${args.label}
+      name=${args.name}
+      value=${args.value}
+      ?revealed=${args.revealed}
+      size=${args.size}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
+    ></wk-password-field>
+  `,
 };
 
 export default meta;

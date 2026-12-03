@@ -14,7 +14,13 @@ const meta: Meta = {
     items: attr("Property: { label, src? }[]", { control: false }),
     max: attr("Faces to show before the overflow count. Default 3"),
   },
-  render: () => html`<wk-avatar-group max="3" .items=${[{ label: "Ada Lovelace" }, { label: "Grace Hopper" }, { label: "Alan Turing" }, { label: "Edsger Dijkstra" }]}></wk-avatar-group>`,
+  args: { max: "3" },
+  render: (args) => html`
+    <wk-avatar-group
+      max=${args.max}
+      .items=${[{ label: "Ada Lovelace" }, { label: "Grace Hopper" }, { label: "Alan Turing" }, { label: "Edsger Dijkstra" }]}
+    ></wk-avatar-group>
+  `,
 };
 
 export default meta;

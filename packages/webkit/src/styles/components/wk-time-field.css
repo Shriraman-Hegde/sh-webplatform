@@ -1,8 +1,10 @@
 :host { display: block; }
 label { display: grid; gap: var(--wk-space-2); font-size: var(--wk-text-sm); font-weight: 600; }
+.field { position: relative; }
 input {
-  width: 100%;
   font: var(--wk-control-font, var(--wk-text-md)) / 1.2 var(--wk-font-sans);
+  width: 100%;
+  min-width: 0;
   min-height: var(--wk-control-h);
   padding: 0.45rem var(--wk-control-pad-x, 0.75rem);
   border-radius: var(--wk-radius);
@@ -10,5 +12,25 @@ input {
   background: var(--wk-surface);
   color: var(--wk-ink);
 }
-input:focus-visible { outline: none; box-shadow: var(--wk-focus); }
-input:disabled { opacity: 0.55; }
+:host([icon-position="start"]) input { padding-inline-start: 2.35rem; }
+:host(:not([icon-position="start"])) input { padding-inline-end: 2.35rem; }
+.picker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wk-muted);
+  cursor: pointer;
+}
+:host([icon-position="start"]) .picker { inset-inline-start: 0; }
+:host(:not([icon-position="start"])) .picker { inset-inline-end: 0; }
+input:focus-visible, .picker:focus-visible { outline: none; box-shadow: var(--wk-focus); }
+:host([error]) input { border-color: var(--wk-danger); }
+input:disabled, .picker:disabled { opacity: 0.55; cursor: not-allowed; }

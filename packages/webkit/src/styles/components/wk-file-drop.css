@@ -1,19 +1,26 @@
 :host { display: block; }
 label {
+  position: relative;
   display: grid;
   gap: var(--wk-space-2);
   justify-items: center;
   padding: var(--wk-space-6);
-  border: 1px dashed var(--wk-border);
+  border: 1px solid var(--wk-border);
   border-radius: var(--wk-radius);
   background: var(--wk-surface);
   color: var(--wk-ink);
   font-weight: 600;
   cursor: pointer;
+  text-align: center;
 }
-:host([data-active]) label { border-color: var(--wk-accent); background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface)); }
+:host([drop]) label { border-style: dashed; }
+:host([data-active]) label {
+  border-color: var(--wk-accent);
+  background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface));
+}
+:host([error]) label { border-color: var(--wk-danger); }
 :host([disabled]) label { opacity: 0.55; cursor: not-allowed; }
-label { position: relative; }
+wk-icon { color: var(--wk-accent); }
 .browse { font-weight: 600; color: var(--wk-accent); }
 input {
   position: absolute;
@@ -26,4 +33,5 @@ input {
   white-space: nowrap;
   border: 0;
 }
+label:focus-within { box-shadow: var(--wk-focus); }
 ul { margin: var(--wk-space-2) 0 0; padding-left: 1.2rem; color: var(--wk-muted); }

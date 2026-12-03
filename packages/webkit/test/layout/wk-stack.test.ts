@@ -9,4 +9,11 @@ describe("wk-stack", () => {
     const slot = el.shadowRoot?.querySelector("slot") as HTMLSlotElement;
     expect(slot.assignedNodes({ flatten: true }).map((node) => node.textContent).join("")).to.equal("OneTwo");
   });
+
+  it("reflects align and justify", async () => {
+    const el = await fixture<WkStack>(html`<wk-stack align="end" justify="between"></wk-stack>`);
+    expect(el.getAttribute("align")).to.equal("end");
+    expect(el.getAttribute("justify")).to.equal("between");
+    expect(getComputedStyle(el.shadowRoot?.querySelector("div") as HTMLElement).alignItems).to.equal("flow-end");
+  });
 });

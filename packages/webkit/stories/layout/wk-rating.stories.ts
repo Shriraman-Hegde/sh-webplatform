@@ -20,7 +20,10 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-rating label="Quality" value="4" max="5"></wk-rating>`,
+  args: { label: "Quality", value: "4", max: "5", readonly: false },
+  render: (args) => html`
+    <wk-rating label=${args.label} value=${args.value} max=${args.max} ?readonly=${args.readonly}></wk-rating>
+  `,
 };
 
 export default meta;

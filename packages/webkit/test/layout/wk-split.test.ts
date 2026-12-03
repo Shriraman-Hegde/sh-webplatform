@@ -16,4 +16,14 @@ describe("wk-split", () => {
     expect(secondary.assignedNodes({ flatten: true })[0]?.textContent).to.equal("Right");
     expect(el.position).to.equal(40);
   });
+
+  it("moves the divider from the keyboard", async () => {
+    const el = await fixture<WkSplit>(html`<wk-split position="40"></wk-split>`);
+    const divider = el.shadowRoot?.querySelector("[part=divider]") as HTMLButtonElement;
+    divider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await el.updateComplete;
+    expect(el.position).to.equal(41);
+    expect(divider.getAttribute("aria-valuenow")).to.equal("41");
+    expect(divider.getAttribute("role")).to.equal("separator");
+  });
 });

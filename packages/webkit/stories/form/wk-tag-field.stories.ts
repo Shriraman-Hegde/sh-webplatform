@@ -10,6 +10,15 @@ const meta: Meta = {
   parameters: componentDocs(
     "Tags added with Enter or a comma. Backspace on an empty draft removes the last tag. A named control posts one entry per tag.",
   ),
+  args: {
+    label: "Labels",
+    name: "",
+    value: "Draft, Platform",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
@@ -28,7 +37,17 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-tag-field label="Labels" value="Draft, Platform"></wk-tag-field>`,
+  render: (args) => html`
+    <wk-tag-field
+      label=${args.label}
+      name=${args.name}
+      value=${args.value}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
+    ></wk-tag-field>
+  `,
 };
 
 export default meta;
