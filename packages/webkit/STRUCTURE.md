@@ -83,7 +83,7 @@ Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is 
 
 Every `wk-*` element inherits this from `WkElement`:
 
-- `lang` and `dir` come from the element when the page sets them. Otherwise they follow `<html lang>` and `<html dir>`, including later changes. An authored value stays put.
+- `lang` and `dir` on a component win. Otherwise the component reads `<html lang>` and inherits direction from the page. The document language is not copied onto each element.
 - Built-in words go through `text(key)`. Author labels, headings, and slotted text stay as written. An empty label falls back with `fallback(value, key)`.
 - `registerMessages(lang, { close: "…" })` replaces those words for that language. A regional tag such as `fr-CA` uses `fr` when it has no entry of its own, then English.
 - Focus uses `--wk-focus`. Text aligns to the start edge so it follows `dir`.

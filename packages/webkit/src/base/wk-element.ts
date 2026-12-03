@@ -12,7 +12,7 @@ import { translate, watchDocumentLocale, type MessageKey, type MessageVars } fro
 /**
  * Shared base for all wk-* elements (kit “base element” layer).
  * Host owns tokens + context; components inherit font/ink and optional icons.
- * Use native `dir` / `lang` attributes on the host for localization.
+ * Read `lang` from the element, then from the document. Direction inherits.
  * Shared shadow CSS lives in `src/styles/bootstrap.css`.
  */
 export class WkElement extends LitElement {
@@ -23,12 +23,7 @@ export class WkElement extends LitElement {
     subscribe: true,
   });
 
-  #authoredLang = false;
-  #authoredDir = false;
-  #localeReady = false;
-  #applyingLocale = false;
   #stopLocale?: () => void;
-  #ownLocale?: MutationObserver;
 
   #onIcons = (): void => {
     this.requestUpdate();
@@ -38,29 +33,14 @@ export class WkElement extends LitElement {
     this.requestUpdate();
   };
 
-  #onDocumentLocale = (): void => {
-    this.#applyLocale();
-    this.requestUpdate();
-  };
-
   override connectedCallback(): void {
     super.connectedCallback();
-    if (!this.#localeReady) {
-      this.#authoredLang = this.hasAttribute("lang");
-      this.#authoredDir = this.hasAttribute("dir");
-      this.#localeReady = true;
-    }
-    this.#applyLocale();
-    this.#ownLocale = new MutationObserver(this.#onOwnLocale);
-    this.#ownLocale.observe(this, { attributes: true, attributeFilter: ["lang", "dir"] });
-    this.#stopLocale = watchDocumentLocale(this.#onDocumentLocale);
+    this.#stopLocale = watchDocumentLocale(this.#onMessages);
     document.addEventListener("wk-icons", this.#onIcons);
     document.addEventListener("wk-messages", this.#onMessages);
   }
 
   override disconnectedCallback(): void {
-    this.#ownLocale?.disconnect();
-    this.#ownLocale = undefined;
     this.#stopLocale?.();
     this.#stopLocale = undefined;
     document.removeEventListener("wk-icons", this.#onIcons);
@@ -68,15 +48,7 @@ export class WkElement extends LitElement {
     super.disconnectedCallback();
   }
 
-  #onOwnLocale = (): void => {
-    if (this.#applyingLocale) return;
-    this.#authoredLang = this.hasAttribute("lang");
-    this.#authoredDir = this.hasAttribute("dir");
-    if (!this.#authoredLang || !this.#authoredDir) this.#applyLocale();
-    this.requestUpdate();
-  };
-
-  /** Built-in words for this element's language. Author text stays as written. */
+  /** Built-in words. The element's lang wins, then the document lang, then English. */
   text(key: MessageKey, vars?: MessageVars): string {
     return translate(this.getAttribute("lang") || document.documentElement.lang || "en", key, vars);
   }
@@ -84,23 +56,6 @@ export class WkElement extends LitElement {
   /** Author text when it is set, otherwise the built-in message. */
   fallback(authored: string, key: MessageKey, vars?: MessageVars): string {
     return authored.trim() ? authored : this.text(key, vars);
-  }
-
-  #applyLocale(): void {
-    this.#applyingLocale = true;
-    if (!this.#authoredLang) {
-      const lang = document.documentElement.lang;
-      if (lang && this.getAttribute("lang") !== lang) this.setAttribute("lang", lang);
-    }
-    if (!this.#authoredDir) {
-      const dir = document.documentElement.dir;
-      if ((dir === "ltr" || dir === "rtl" || dir === "auto") && this.getAttribute("dir") !== dir) {
-        this.setAttribute("dir", dir);
-      }
-    }
-    queueMicrotask(() => {
-      this.#applyingLocale = false;
-    });
   }
 
   /** Prefer Lit context from a host provider; fall back to boot-time default. */
