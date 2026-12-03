@@ -10,6 +10,15 @@ const meta: Meta = {
   parameters: componentDocs(
     "Color value with a picker and a text field.",
   ),
+  args: {
+    label: "Accent",
+    name: "",
+    value: "#0b6e99",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
@@ -27,7 +36,17 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-color-field label="Accent" value="#0b6e99"></wk-color-field>`,
+  render: (args) => html`
+    <wk-color-field
+      label=${args.label}
+      name=${args.name}
+      value=${args.value}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
+    ></wk-color-field>
+  `,
 };
 
 export default meta;

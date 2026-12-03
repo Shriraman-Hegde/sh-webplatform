@@ -15,7 +15,14 @@ const meta: Meta = {
     items: attr("Property: { id, title, text? }[]", { control: false }),
     index: attr("Visible slide index"),
   },
-  render: () => html`<wk-carousel label="Highlights" .items=${[{ id: "one", title: "Opened", text: "Ada filed the request" }, { id: "two", title: "Reviewed", text: "Ready to ship" }]}></wk-carousel>`,
+  args: { label: "Highlights", index: "0" },
+  render: (args) => html`
+    <wk-carousel
+      label=${args.label}
+      index=${args.index}
+      .items=${[{ id: "one", title: "Opened", text: "Ada filed the request" }, { id: "two", title: "Reviewed", text: "Ready to ship" }]}
+    ></wk-carousel>
+  `,
 };
 
 export default meta;

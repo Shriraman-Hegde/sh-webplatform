@@ -10,12 +10,13 @@ const meta: Meta = {
   parameters: componentDocs(
     "Month grid. value is YYYY-MM-DD. year and month select the visible month. Single arrows move a month. Double arrows move a year. The month and year labels open lists for jumping.",
   ),
+  args: { value: "2026-11-28", year: "2026", month: "10" },
   argTypes: {
     value: attr("Selected date"),
     year: attr("Visible year"),
     month: attr("Visible month, 0–11"),
   },
-  render: () => html`<wk-calendar value="2026-11-28" year="2026" month="10"></wk-calendar>`,
+  render: (args) => html`<wk-calendar value=${args.value} year=${args.year} month=${args.month}></wk-calendar>`,
 };
 
 export default meta;

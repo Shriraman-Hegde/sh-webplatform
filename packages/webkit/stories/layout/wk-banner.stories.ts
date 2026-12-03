@@ -10,21 +10,29 @@ const meta: Meta = {
   parameters: componentDocs(
     "Full-width message. dismissible emits wk-close.",
   ),
+  args: { tone: "info", heading: "Notice", dismissible: true, open: true },
   argTypes: {
-    tone: attr("info | success | warning | danger"),
+    tone: attr("info | success | warning | danger", {
+      control: "select",
+      options: ["info", "success", "warning", "danger"],
+    }),
     heading: attr("Banner heading"),
     dismissible: attr("Shows a dismiss button", {
       control: "boolean",
-      defaultValue: "false",
+      defaultValue: "true",
       type: "boolean",
     }),
     open: attr("Banner is visible", {
       control: "boolean",
-      defaultValue: "false",
+      defaultValue: "true",
       type: "boolean",
     }),
   },
-  render: () => html`<wk-banner tone="info" heading="Notice" dismissible>Maintenance tonight.</wk-banner>`,
+  render: (args) => html`
+    <wk-banner tone=${args.tone} heading=${args.heading} ?dismissible=${args.dismissible} ?open=${args.open}>
+      Maintenance tonight.
+    </wk-banner>
+  `,
 };
 
 export default meta;

@@ -10,10 +10,14 @@ const meta: Meta = {
   parameters: componentDocs(
     "Short status line under a field or section.",
   ),
+  args: { tone: "danger" },
   argTypes: {
-    tone: attr("info | success | warning | danger"),
+    tone: attr("info | success | warning | danger", {
+      control: "select",
+      options: ["info", "success", "warning", "danger"],
+    }),
   },
-  render: () => html`<wk-inline-message tone="danger">Title is required.</wk-inline-message>`,
+  render: (args) => html`<wk-inline-message tone=${args.tone}>Title is required.</wk-inline-message>`,
 };
 
 export default meta;

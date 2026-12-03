@@ -10,12 +10,21 @@ const meta: Meta = {
   parameters: componentDocs(
     "Nested tree. Arrow keys move. ArrowRight opens a branch. A leaf click selects it. nodes is { id, label, icon?, children? }[].",
   ),
+  args: { label: "Folders", selected: "" },
   argTypes: {
+    label: attr("Accessible name"),
     nodes: attr("Property: { id, label, icon?, children? }[]", { control: false }),
     expanded: attr("Property: string[]", { control: false }),
     selected: attr("Selected leaf id"),
   },
-  render: () => html`<wk-tree label="Folders" .expanded=${["files"]} .nodes=${[{ id: "files", label: "Files", icon: "folder", children: [{ id: "brief", label: "Brief", icon: "file" }] }, { id: "notes", label: "Notes" }]}></wk-tree>`,
+  render: (args) => html`
+    <wk-tree
+      label=${args.label}
+      selected=${args.selected}
+      .expanded=${["files"]}
+      .nodes=${[{ id: "files", label: "Files", icon: "folder", children: [{ id: "brief", label: "Brief", icon: "file" }] }, { id: "notes", label: "Notes" }]}
+    ></wk-tree>
+  `,
 };
 
 export default meta;

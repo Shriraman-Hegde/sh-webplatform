@@ -1,1 +1,1 @@
-export { WkMenubar, type WkMenuBarItem } from "./wk-menubar.js";
+export { WkMenubar, type WkMenuBarCommand, type WkMenuBarItem } from "./wk-menubar.js";

@@ -18,7 +18,17 @@ const meta: Meta = {
     low: attr("Low threshold"),
     high: attr("High threshold"),
   },
-  render: () => html`<wk-meter label="Storage" value="72" min="0" max="100" low="30" high="70"></wk-meter>`,
+  args: { label: "Storage", value: "72", min: "0", max: "100", low: "30", high: "70" },
+  render: (args) => html`
+    <wk-meter
+      label=${args.label}
+      value=${args.value}
+      min=${args.min}
+      max=${args.max}
+      low=${args.low}
+      high=${args.high}
+    ></wk-meter>
+  `,
 };
 
 export default meta;

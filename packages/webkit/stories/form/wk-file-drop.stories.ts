@@ -12,10 +12,15 @@ const meta: Meta = {
   ),
   args: {
     label: "Attachments",
+    name: "files",
     accept: "image/*",
     icon: "upload",
     multiple: true,
     drop: true,
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
   },
   argTypes: {
     label: attr("Field label"),
@@ -50,11 +55,15 @@ const meta: Meta = {
   render: (args) => html`
     <wk-file-drop
       label=${args.label}
-      name="files"
+      name=${args.name}
       accept=${args.accept}
       icon=${args.icon}
       ?multiple=${args.multiple}
       ?drop=${args.drop}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
     ></wk-file-drop>
   `,
 };

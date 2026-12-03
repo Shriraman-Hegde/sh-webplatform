@@ -10,6 +10,16 @@ const meta: Meta = {
   parameters: componentDocs(
     "One box per character. Arrow keys move between boxes. Paste fills the row. wk-change fires when every box is filled.",
   ),
+  args: {
+    label: "Code",
+    name: "",
+    value: "",
+    length: "6",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name. Submitted as one value"),
@@ -28,7 +38,18 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-pin-field label="Code" length="6"></wk-pin-field>`,
+  render: (args) => html`
+    <wk-pin-field
+      label=${args.label}
+      name=${args.name}
+      value=${args.value}
+      length=${args.length}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
+    ></wk-pin-field>
+  `,
 };
 
 export default meta;

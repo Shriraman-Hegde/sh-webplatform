@@ -12,8 +12,17 @@ const meta: Meta = {
   ),
   args: {
     label: "Start",
+    name: "",
     value: "09:00",
+    min: "",
+    max: "",
+    step: "",
     "icon-position": "end",
+    size: "md",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
   },
   argTypes: {
     label: attr("Field label"),
@@ -27,7 +36,7 @@ const meta: Meta = {
       options: ["start", "end"],
       defaultValue: "end",
     }),
-    size: attr("sm | md | lg"),
+    size: attr("sm | md | lg", { control: "select", options: ["sm", "md", "lg"], defaultValue: "md" }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the field", {
@@ -44,11 +53,17 @@ const meta: Meta = {
   render: (args) => html`
     <wk-time-field
       label=${args.label}
+      name=${args.name}
       value=${args.value}
-      min=${args.min ?? ""}
-      max=${args.max ?? ""}
-      step=${args.step ?? ""}
+      min=${args.min}
+      max=${args.max}
+      step=${args.step}
       icon-position=${args["icon-position"]}
+      size=${args.size}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
     ></wk-time-field>
   `,
 };

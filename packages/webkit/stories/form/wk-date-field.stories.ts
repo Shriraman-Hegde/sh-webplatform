@@ -12,8 +12,15 @@ const meta: Meta = {
   ),
   args: {
     label: "Due",
+    name: "",
     value: "2026-11-28",
+    open: false,
     "icon-position": "end",
+    size: "md",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
   },
   argTypes: {
     label: attr("Field label"),
@@ -29,7 +36,7 @@ const meta: Meta = {
       options: ["start", "end"],
       defaultValue: "end",
     }),
-    size: attr("sm | md | lg"),
+    size: attr("sm | md | lg", { control: "select", options: ["sm", "md", "lg"], defaultValue: "md" }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the field", {
@@ -46,8 +53,15 @@ const meta: Meta = {
   render: (args) => html`
     <wk-date-field
       label=${args.label}
+      name=${args.name}
       value=${args.value}
+      ?open=${args.open}
       icon-position=${args["icon-position"]}
+      size=${args.size}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
     ></wk-date-field>
   `,
 };

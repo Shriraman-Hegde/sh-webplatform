@@ -14,7 +14,13 @@ const meta: Meta = {
     active: attr("Current step id"),
     steps: attr("Property: { id, label }[]", { control: false }),
   },
-  render: () => html`<wk-steps active="review" .steps=${[{ id: "draft", label: "Draft" }, { id: "review", label: "Review" }, { id: "done", label: "Done" }]}></wk-steps>`,
+  args: { active: "review" },
+  render: (args) => html`
+    <wk-steps
+      active=${args.active}
+      .steps=${[{ id: "draft", label: "Draft" }, { id: "review", label: "Review" }, { id: "done", label: "Done" }]}
+    ></wk-steps>
+  `,
 };
 
 export default meta;

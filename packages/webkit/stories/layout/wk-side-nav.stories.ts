@@ -15,7 +15,14 @@ const meta: Meta = {
     active: attr("Active item id"),
     items: attr("Property: { id, label, icon? }[]", { control: false }),
   },
-  render: () => html`<wk-side-nav label="Navigation" active="inbox" .items=${[{ id: "inbox", label: "Inbox", icon: "mail" }, { id: "files", label: "Files", icon: "folder" }]}></wk-side-nav>`,
+  args: { label: "Navigation", active: "inbox" },
+  render: (args) => html`
+    <wk-side-nav
+      label=${args.label}
+      active=${args.active}
+      .items=${[{ id: "inbox", label: "Inbox", icon: "mail" }, { id: "files", label: "Files", icon: "folder" }]}
+    ></wk-side-nav>
+  `,
 };
 
 export default meta;

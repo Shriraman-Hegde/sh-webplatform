@@ -1,8 +1,10 @@
 :host {
   display: inline-block;
-  position: relative;
 }
 .trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wk-space-2);
   font: 600 var(--wk-control-font, var(--wk-text-md)) / 1.2 var(--wk-font-sans);
   min-height: var(--wk-control-h);
   padding: 0 var(--wk-control-pad-x);
@@ -13,13 +15,22 @@
   cursor: pointer;
   transition:
     border-color var(--wk-ease),
-    transform var(--wk-ease);
+    background var(--wk-ease);
 }
-.trigger:hover {
-  border-color: color-mix(in srgb, var(--wk-accent) 35%, var(--wk-border));
-  transform: translateY(calc(-1px * var(--wk-motion, 1)));
+.trigger:hover,
+:host([open]) .trigger {
+  border-color: color-mix(in srgb, var(--wk-accent) 40%, var(--wk-border));
+  background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface));
+}
+.chevron {
+  color: var(--wk-muted);
+  transition: transform var(--wk-ease);
+}
+:host([open]) .chevron {
+  transform: rotate(calc(180deg * var(--wk-motion, 1)));
 }
 .trigger:focus-visible,
+.item:focus-visible,
 ::slotted(button:focus-visible) {
   outline: none;
   box-shadow: var(--wk-focus);
@@ -28,36 +39,64 @@
   position: fixed;
   margin: 0;
   inset: auto;
+  min-width: 14rem;
+  display: none;
   padding: var(--wk-space-1);
   border: 1px solid var(--wk-border);
   border-radius: var(--wk-radius);
   background: var(--wk-surface);
   color: var(--wk-ink);
   box-shadow: var(--wk-shadow-md);
-  min-width: 12rem;
-  transition:
-    opacity var(--wk-ease),
-    transform var(--wk-ease);
 }
+.item,
 ::slotted(button) {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--wk-space-2);
   width: 100%;
   box-sizing: border-box;
-  text-align: left;
-  font: inherit;
+  min-height: 2.75rem;
+  padding: var(--wk-space-2) var(--wk-space-3);
   border: 0;
+  border-radius: var(--wk-radius-sm);
   background: transparent;
   color: inherit;
-  border-radius: var(--wk-radius-sm);
-  padding: var(--wk-space-2) var(--wk-space-3);
+  font: inherit;
+  text-align: start;
   cursor: pointer;
 }
+.label { flex: 1; min-width: 0; }
+.shortcut {
+  color: var(--wk-muted);
+  font-size: var(--wk-text-sm);
+  font-weight: 500;
+}
+.glyph { width: 1rem; height: 1rem; flex: none; }
+.item:hover:not(:disabled),
 ::slotted(button:hover) {
   background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface));
 }
+.item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.rule {
+  height: 1px;
+  margin: var(--wk-space-1) var(--wk-space-2);
+  background: var(--wk-border);
+}
+wk-icon { color: var(--wk-muted); }
+:host([open]) .chevron,
+.trigger wk-icon { color: var(--wk-muted); }
 @starting-style {
   .panel:popover-open {
     opacity: calc(1 - var(--wk-motion, 1));
     transform: translateY(calc(-4px * var(--wk-motion, 1)));
   }
+}
+.panel:popover-open {
+  display: grid;
+  transition:
+    opacity var(--wk-ease),
+    transform var(--wk-ease);
 }

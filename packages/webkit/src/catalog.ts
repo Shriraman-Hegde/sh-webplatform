@@ -166,11 +166,12 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-menu",
-    summary: "Action menu. Put buttons in the default slot. wk-select detail is { value }.",
-    example: `<wk-menu label="Actions"><button type="button" value="edit">Edit</button></wk-menu>`,
+    summary: "Action menu. items is { value, label, icon?, shortcut?, disabled?, separator? }[]. A slotted button still works. Arrow keys move. wk-select detail is { value }.",
+    example: `<wk-menu label="Actions"></wk-menu>`,
     attributes: [
       { name: "label", description: "Trigger label" },
       { name: "open", description: "Menu is open" },
+      { name: "items", description: "Property: { value, label, icon?, shortcut?, disabled?, separator? }[]" },
     ],
     events: ["wk-select"],
   },
@@ -732,7 +733,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-menubar",
-    summary: "Menu bar. menus is { id, label, items: { value, label }[] }[]. Arrow keys move the open menu.",
+    summary: "Menu bar. menus is { id, label, items }[]. An item is { value, label, icon?, shortcut?, disabled?, separator? }[]. Arrow keys move. With a menu open, moving across the bar switches it.",
     example: `<wk-menubar label="Menu"></wk-menubar>`,
     attributes: [
       { name: "label", description: "Accessible name" },

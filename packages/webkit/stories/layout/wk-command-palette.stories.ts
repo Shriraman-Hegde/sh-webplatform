@@ -20,7 +20,24 @@ const meta: Meta = {
     query: attr("Filter text"),
     commands: attr("Property: { value, label, group? }[]", { control: false }),
   },
-  render: () => html`<div><wk-button type="button" @click=${(event: Event) => { const palette = (event.currentTarget as HTMLElement).nextElementSibling as HTMLElement & { open: boolean }; palette.open = true; }}>Open commands</wk-button><wk-command-palette .commands=${[{ value: "new", label: "New record", group: "File" }, { value: "search", label: "Search", group: "View" }]}></wk-command-palette></div>`,
+  args: { open: false, query: "" },
+  render: (args) => html`
+    <div>
+      <wk-button
+        type="button"
+        @click=${(event: Event) => {
+          const palette = (event.currentTarget as HTMLElement).nextElementSibling as HTMLElement & { open: boolean };
+          palette.open = true;
+        }}
+        >Open commands</wk-button
+      >
+      <wk-command-palette
+        ?open=${args.open}
+        query=${args.query}
+        .commands=${[{ value: "new", label: "New record", group: "File" }, { value: "search", label: "Search", group: "View" }]}
+      ></wk-command-palette>
+    </div>
+  `,
 };
 
 export default meta;

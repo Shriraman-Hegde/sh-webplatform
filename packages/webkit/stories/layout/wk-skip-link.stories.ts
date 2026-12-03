@@ -10,11 +10,17 @@ const meta: Meta = {
   parameters: componentDocs(
     "Link fixed to the top of the viewport. It stays hidden until it receives focus.",
   ),
+  args: { href: "#main", label: "Skip to content" },
   argTypes: {
     href: attr("Skip target. Default #main"),
     label: attr("Link text"),
   },
-  render: () => html`<div><wk-skip-link href="#main"></wk-skip-link><main id="main">Content</main></div>`,
+  render: (args) => html`
+    <div>
+      <wk-skip-link href=${args.href} label=${args.label}></wk-skip-link>
+      <main id="main">Content</main>
+    </div>
+  `,
 };
 
 export default meta;

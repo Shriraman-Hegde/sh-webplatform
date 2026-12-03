@@ -18,7 +18,8 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-hover-card label="Ada">Platform team</wk-hover-card>`,
+  args: { label: "Ada", open: false },
+  render: (args) => html`<wk-hover-card label=${args.label} ?open=${args.open}>Platform team</wk-hover-card>`,
 };
 
 export default meta;

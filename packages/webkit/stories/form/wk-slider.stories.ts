@@ -10,6 +10,19 @@ const meta: Meta = {
   parameters: componentDocs(
     "Range slider. Emits wk-input while dragging and wk-change when the value settles.",
   ),
+  args: {
+    label: "Volume",
+    name: "",
+    value: "40",
+    min: "0",
+    max: "100",
+    step: "1",
+    size: "md",
+    hint: "",
+    message: "",
+    disabled: false,
+    error: false,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
@@ -17,7 +30,7 @@ const meta: Meta = {
     min: attr("Minimum"),
     max: attr("Maximum"),
     step: attr("Step amount"),
-    size: attr("sm | md | lg"),
+    size: attr("sm | md | lg", { control: "select", options: ["sm", "md", "lg"], defaultValue: "md" }),
     hint: attr("Helper text"),
     message: attr("Error or status text"),
     disabled: attr("Disables the slider", {
@@ -31,7 +44,21 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-slider label="Volume" value="40" min="0" max="100"></wk-slider>`,
+  render: (args) => html`
+    <wk-slider
+      label=${args.label}
+      name=${args.name}
+      value=${args.value}
+      min=${args.min}
+      max=${args.max}
+      step=${args.step}
+      size=${args.size}
+      hint=${args.hint}
+      message=${args.message}
+      ?disabled=${args.disabled}
+      ?error=${args.error}
+    ></wk-slider>
+  `,
 };
 
 export default meta;

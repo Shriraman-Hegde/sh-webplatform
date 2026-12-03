@@ -10,10 +10,15 @@ const meta: Meta = {
   parameters: componentDocs(
     "Scrollport with a max height. part=viewport.",
   ),
+  args: { "max-height": "6rem" },
   argTypes: {
     "max-height": attr("CSS max-height. Default 16rem"),
   },
-  render: () => html`<wk-scroll-area max-height="6rem"><p>Line 1</p><p>Line 2</p><p>Line 3</p><p>Line 4</p><p>Line 5</p></wk-scroll-area>`,
+  render: (args) => html`
+    <wk-scroll-area max-height=${args["max-height"]}>
+      <p>Line 1</p><p>Line 2</p><p>Line 3</p><p>Line 4</p><p>Line 5</p>
+    </wk-scroll-area>
+  `,
 };
 
 export default meta;
