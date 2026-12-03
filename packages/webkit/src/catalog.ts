@@ -166,7 +166,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-menu",
-    summary: "Action menu. items is { value, label, icon?, shortcut?, disabled?, separator? }[]. A slotted button still works. Arrow keys move. wk-select detail is { value }.",
+    summary: "Action menu. A command is { value, label, icon?, shortcut?, disabled?, group?, checked? }. A separator is { type: \"separator\" }. Arrow keys move, including disabled rows. wk-select detail is { value }.",
     example: `<wk-menu label="Actions"></wk-menu>`,
     attributes: [
       { name: "label", description: "Trigger label" },
@@ -733,7 +733,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-menubar",
-    summary: "Menu bar. menus is { id, label, items }[]. An item is { value, label, icon?, shortcut?, disabled?, separator? }[]. Arrow keys move. With a menu open, moving across the bar switches it.",
+    summary: "Menu bar. menus is { id, label, items }[]. A command is { value, label, icon?, shortcut?, disabled?, group?, checked? }. A separator is { type: \"separator\" }. One tab stop. Arrow keys move. wk-select detail is { value }.",
     example: `<wk-menubar label="Menu"></wk-menubar>`,
     attributes: [
       { name: "label", description: "Accessible name" },

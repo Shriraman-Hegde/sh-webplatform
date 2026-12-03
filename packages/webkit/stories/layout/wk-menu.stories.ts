@@ -6,7 +6,7 @@ import { attr, componentDocs } from "../_helpers.js";
 const items = [
   { value: "edit", label: "Edit", icon: "file", shortcut: "⌘E" },
   { value: "copy", label: "Copy", icon: "copy", shortcut: "⌘C" },
-  { separator: true },
+  { type: "separator" },
   { value: "remove", label: "Remove", disabled: true },
 ];
 

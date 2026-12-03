@@ -10,7 +10,7 @@ const menus = [
     items: [
       { value: "new", label: "New record", icon: "file", shortcut: "⌘N" },
       { value: "duplicate", label: "Duplicate", icon: "copy" },
-      { separator: true },
+      { type: "separator" },
       { value: "download", label: "Download", icon: "download" },
     ],
   },
@@ -20,7 +20,7 @@ const menus = [
     items: [
       { value: "undo", label: "Undo", icon: "refresh", shortcut: "⌘Z" },
       { value: "redo", label: "Redo", icon: "refresh", disabled: true },
-      { separator: true },
+      { type: "separator" },
       { value: "copy", label: "Copy", icon: "copy", shortcut: "⌘C" },
     ],
   },
@@ -28,8 +28,8 @@ const menus = [
     id: "view",
     label: "View",
     items: [
-      { value: "list", label: "List" },
-      { value: "board", label: "Board" },
+      { value: "list", label: "List", group: "layout", checked: true },
+      { value: "board", label: "Board", group: "layout" },
     ],
   },
 ];

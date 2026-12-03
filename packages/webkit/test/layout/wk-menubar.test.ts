@@ -13,12 +13,12 @@ describe("wk-menubar", () => {
     menu.click();
     await el.updateComplete;
     expect(el.open).to.equal("file");
-    let value = "";
+    let detail: { value?: string } = {};
     el.addEventListener("wk-select", ((event: CustomEvent<{ value: string }>) => {
-      value = event.detail.value;
+      detail = event.detail;
     }) as EventListener);
     item.click();
-    expect(value).to.equal("new");
+    expect(detail).to.deep.equal({ value: "new" });
     expect(el.open).to.equal("");
   });
 
@@ -48,6 +48,7 @@ describe("wk-menubar", () => {
     items[1]?.click();
     expect(value).to.equal("");
     expect(el.open).to.equal("edit");
+    expect(items[1]?.getAttribute("aria-disabled")).to.equal("true");
   });
 
   it("moves to the next menu with the arrow keys", async () => {
@@ -70,5 +71,24 @@ describe("wk-menubar", () => {
     );
     await el.updateComplete;
     expect(el.open).to.equal("edit");
+  });
+
+  it("keeps one tab stop and does not switch menus on pointer movement", async () => {
+    const el = await fixture<WkMenubar>(html`
+      <wk-menubar
+        .menus=${[
+          { id: "file", label: "File", items: [{ value: "new", label: "New" }] },
+          { id: "edit", label: "Edit", items: [{ value: "copy", label: "Copy" }] },
+        ]}
+      ></wk-menubar>
+    `);
+    const triggers = [...(el.shadowRoot?.querySelectorAll(".trigger") ?? [])] as HTMLButtonElement[];
+    expect(triggers[0]?.tabIndex).to.equal(0);
+    expect(triggers[1]?.tabIndex).to.equal(-1);
+    triggers[0].click();
+    await el.updateComplete;
+    triggers[1].dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    await el.updateComplete;
+    expect(el.open).to.equal("file");
   });
 });
