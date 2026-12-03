@@ -27,7 +27,7 @@ export class WkEmpty extends WkElement {
 
   constructor() {
     super();
-    this.heading = "Nothing here";
+    this.heading = "";
     this.icon = "";
   }
 
@@ -46,7 +46,7 @@ export class WkEmpty extends WkElement {
     return html`
       <div class="panel" role="status">
         ${icon ? html`<wk-icon name=${icon} size="lg"></wk-icon>` : nothing}
-        <h2>${this.heading}</h2>
+        <h2>${this.fallback(this.heading, "nothingHere")}</h2>
         <div class="body" ?hidden=${!this.#body}>
           <slot @slotchange=${(event: Event) => this.onSlot(event, "body")}></slot>
         </div>

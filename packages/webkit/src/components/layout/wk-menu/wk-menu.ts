@@ -50,7 +50,7 @@ export class WkMenu extends WkElement {
 
   constructor() {
     super();
-    this.label = "Actions";
+    this.label = "";
     this.open = false;
     this.items = [];
   }
@@ -274,7 +274,7 @@ export class WkMenu extends WkElement {
         @click=${this.#toggle}
         @keydown=${this.#onTriggerKey}
       >
-        <span class="label">${this.label}</span>
+        <span class="label">${this.fallback(this.label, "actions")}</span>
         <wk-icon class="chevron" name="chevron-down" size="sm"></wk-icon>
       </button>
       <div
@@ -283,7 +283,7 @@ export class WkMenu extends WkElement {
         part="menu"
         popover="manual"
         role="menu"
-        aria-label=${this.label}
+        aria-label=${this.fallback(this.label, "actions")}
         @keydown=${this.#onMenuKey}
         @click=${this.#choose}
       >

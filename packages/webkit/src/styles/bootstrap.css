@@ -7,6 +7,17 @@
   box-sizing: border-box;
   font-family: var(--wk-font-sans);
   color: var(--wk-ink);
+  text-align: start;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: var(--wk-focus);
 }
 
 :host *,

@@ -43,10 +43,10 @@ export class WkStatusBanner extends WkElement {
   render() {
     const fallback =
       this.tone === "loading"
-        ? "Loading…"
+        ? this.text("loadingEllipsis")
         : this.tone === "error"
-          ? "Something went wrong."
-          : "Nothing to show yet.";
+          ? this.text("somethingWrong")
+          : this.text("nothingToShow");
     const icon = this.showIcon ? (toneIcon[this.tone] ?? "info") : null;
     return html`<div class="banner" role="status">
       ${icon

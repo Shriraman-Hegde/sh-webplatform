@@ -38,7 +38,7 @@ export class WkAvatarGroup extends WkElement {
     const shown = this.items.slice(0, limit);
     const extra = this.items.length - shown.length;
     return html`
-      <div part="group" role="group" aria-label="People">
+      <div part="group" role="group" aria-label=${this.text("people")}>
         ${shown.map(
           (item) => html`
             <span role="img" aria-label=${item.label}>
@@ -48,7 +48,7 @@ export class WkAvatarGroup extends WkElement {
             </span>
           `,
         )}
-        ${extra > 0 ? html`<span class="more" aria-label=${`${extra} more`}>+${extra}</span>` : null}
+        ${extra > 0 ? html`<span class="more" aria-label=${this.text("more", { count: extra })}>+${extra}</span>` : null}
       </div>
     `;
   }

@@ -52,7 +52,7 @@ export class WkMenubar extends WkElement {
 
   constructor() {
     super();
-    this.label = "Menu";
+    this.label = "";
     this.menus = [];
     this.open = "";
     this.tabStop = "";
@@ -285,7 +285,7 @@ export class WkMenubar extends WkElement {
 
   render() {
     return html`
-      <div class="bar" part="bar" role="menubar" aria-label=${this.label} aria-orientation="horizontal" @keydown=${this.#onKey}>
+      <div class="bar" part="bar" role="menubar" aria-label=${this.fallback(this.label, "menu")} aria-orientation="horizontal" @keydown=${this.#onKey}>
         ${this.menus.map((menu) => {
           const reserve = menu.items.some((item) => !isSeparator(item) && (item.icon?.trim() || item.group));
           const expanded = this.open === menu.id;

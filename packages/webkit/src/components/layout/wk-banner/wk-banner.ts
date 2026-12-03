@@ -41,7 +41,7 @@ export class WkBanner extends WkElement {
           ${this.heading ? html`<strong>${this.heading}</strong>` : null}
           <slot></slot>
         </div>
-        ${this.dismissible ? html`<button type="button" aria-label="Dismiss" @click=${this.dismiss}><wk-icon name="close" size="sm"></wk-icon></button>` : null}
+        ${this.dismissible ? html`<button type="button" aria-label=${this.text("dismiss")} @click=${this.dismiss}><wk-icon name="close" size="sm"></wk-icon></button>` : null}
       </div>
     `;
   }

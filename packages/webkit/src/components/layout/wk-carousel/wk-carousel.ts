@@ -33,7 +33,7 @@ export class WkCarousel extends WkElement {
     super();
     this.items = [];
     this.index = 0;
-    this.label = "Slides";
+    this.label = "";
   }
 
   static styles = [WkElement.styles, cssText(wkStyles)];
@@ -53,18 +53,18 @@ export class WkCarousel extends WkElement {
   render() {
     const item = this.items[this.index];
     return html`
-      <section part="frame" aria-roledescription="carousel" aria-label=${this.label}>
+      <section part="frame" aria-roledescription="carousel" aria-label=${this.fallback(this.label, "slides")}>
         <div aria-live="polite">
           ${item
             ? html`<h3>${item.title}</h3><p>${item.text ?? ""}</p>`
             : html`<p>No slides</p>`}
         </div>
         <div class="controls">
-          <button type="button" aria-label="Previous slide" @click=${() => this.go(-1)}>
+          <button type="button" aria-label=${this.text("previousSlide")} @click=${() => this.go(-1)}>
             <wk-icon name="chevron-left" size="sm"></wk-icon>
           </button>
           <span>${this.items.length ? this.index + 1 : 0} / ${this.items.length}</span>
-          <button type="button" aria-label="Next slide" @click=${() => this.go(1)}>
+          <button type="button" aria-label=${this.text("nextSlide")} @click=${() => this.go(1)}>
             <wk-icon name="chevron-right" size="sm"></wk-icon>
           </button>
         </div>

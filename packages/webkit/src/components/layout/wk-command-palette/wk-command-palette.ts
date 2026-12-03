@@ -92,10 +92,10 @@ export class WkCommandPalette extends WkElement {
   render() {
     const matches = this.matchingCommands();
     return html`
-      <dialog part="panel" aria-label="Commands" @close=${() => { if (this.open) this.dismiss(); }}>
+      <dialog part="panel" aria-label=${this.text("commands")} @close=${() => { if (this.open) this.dismiss(); }}>
         <input
           part="control"
-          placeholder="Search commands"
+          placeholder=${this.text("searchCommands")}
           .value=${this.query}
           @input=${(event: Event) => {
             this.query = (event.target as HTMLInputElement).value;

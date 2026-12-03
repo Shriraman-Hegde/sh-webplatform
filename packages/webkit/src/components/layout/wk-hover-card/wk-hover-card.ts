@@ -16,7 +16,7 @@ export class WkHoverCard extends WkElement {
 
   constructor() {
     super();
-    this.label = "Details";
+    this.label = "";
     this.open = false;
   }
 
@@ -42,7 +42,7 @@ export class WkHoverCard extends WkElement {
         @mouseleave=${() => this.schedule(false)}
         @focus=${() => this.schedule(true)}
         @blur=${() => this.schedule(false)}
-      >${this.label}</button>
+      >${this.fallback(this.label, "details")}</button>
       <div class="card" part="card" ?hidden=${!this.open} @mouseenter=${() => this.schedule(true)} @mouseleave=${() => this.schedule(false)}>
         <slot></slot>
       </div>

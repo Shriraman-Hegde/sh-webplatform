@@ -67,7 +67,7 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
                 class="handle"
                 draggable=${host.reorderLocked() ? "false" : "true"}
                 ?disabled=${host.reorderLocked()}
-                aria-label=${host.reorderLocked() ? `Reorder ${name}, unavailable while sorted` : `Reorder ${name}`}
+                aria-label=${host.reorderLocked() ? host.text("reorderLocked", { name }) : host.text("reorderNamed", { name })}
                 aria-pressed=${host.lifted === `row:${id}` ? "true" : "false"}
                 aria-keyshortcuts="ArrowUp ArrowDown Enter"
                 @dragstart=${(event: DragEvent) => host.onRowDragStart(id, event)}
@@ -82,7 +82,7 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
           ? html`<td class="lead">
               <input
                 type="checkbox"
-                aria-label=${`Select ${name}`}
+                aria-label=${host.text("selectNamed", { name })}
                 .checked=${host.selected.includes(id)}
                 @change=${() => host.toggleRow(id)}
               />
@@ -95,7 +95,7 @@ function renderNested(host: GridView, id: string, uuid: string, grid: WkGridSpec
                     class="expander"
                     type="button"
                     aria-expanded=${open ? "true" : "false"}
-                    aria-label=${`${open ? "Hide" : "Show"} details for ${name}`}
+                    aria-label=${open ? host.text("hideDetails", { name }) : host.text("showDetails", { name })}
                     @click=${() => host.toggleInner(id)}
                   >
                     <wk-icon name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>
@@ -145,7 +145,7 @@ export function renderDataGrid(host: GridView) {
                 ${host.caption ? html`<span class="title">${host.caption}</span>` : nothing}
                 ${host.rowDrag && host.sortKey
                   ? html`<button type="button" class="sort-note" @click=${() => host.clearSort()}>
-                      Sorted by ${host.columnByKey(host.sortKey)?.label ?? host.sortKey}. Clear sort to reorder rows.
+                      ${host.text("sortedBy", { name: host.columnByKey(host.sortKey)?.label ?? host.sortKey })}
                     </button>`
                   : nothing}
                 ${host.columnManager || host.download
@@ -154,7 +154,7 @@ export function renderDataGrid(host: GridView) {
             ? html`<button
                 class="download"
                 type="button"
-                aria-label="Download"
+                aria-label=${host.text("download")}
                 aria-haspopup="menu"
                 aria-expanded=${host.downloadOpen ? "true" : "false"}
                 @click=${() => {
@@ -163,7 +163,7 @@ export function renderDataGrid(host: GridView) {
               >
                 <wk-icon name="download" size="sm"></wk-icon>
               </button>
-              <div class="downloads" popover="auto" role="menu" aria-label="Download" @toggle=${host.onDownloadToggle}>
+              <div class="downloads" popover="auto" role="menu" aria-label=${host.text("download")} @toggle=${host.onDownloadToggle}>
                 <button type="button" role="menuitem" @click=${() => host.exportAs("csv")}>CSV</button>
                 <button type="button" role="menuitem" @click=${() => host.exportAs("pdf")}>PDF</button>
               </div>`
@@ -172,7 +172,7 @@ export function renderDataGrid(host: GridView) {
             ? html`<button
             class="trigger"
             type="button"
-            aria-label="Columns"
+            aria-label=${host.text("columns")}
             aria-haspopup="dialog"
             aria-expanded=${host.managerOpen ? "true" : "false"}
             @click=${() => {
@@ -181,7 +181,7 @@ export function renderDataGrid(host: GridView) {
           >
             <wk-icon name="settings" size="sm"></wk-icon>
           </button>
-          <div class="panel" popover="auto" role="dialog" aria-label="Columns" @toggle=${host.onToggle}>
+          <div class="panel" popover="auto" role="dialog" aria-label=${host.text("columns")} @toggle=${host.onToggle}>
             ${order.map((key: string) => {
               const column = host.columnByKey(key);
               if (!column) return null;
@@ -197,7 +197,7 @@ export function renderDataGrid(host: GridView) {
                     type="button"
                     class="handle"
                     draggable="true"
-                    aria-label=${`Reorder ${column.label}`}
+                    aria-label=${host.text("reorderNamed", { name: column.label })}
                     aria-pressed=${host.lifted === `column:${key}` ? "true" : "false"}
                     aria-keyshortcuts="ArrowLeft ArrowRight Enter"
                     @dragstart=${(event: DragEvent) => host.onDragStart(key, event)}
@@ -226,12 +226,12 @@ export function renderDataGrid(host: GridView) {
             : nothing}
           <thead>
             <tr>
-              ${host.rowDrag ? html`<th class="lead"><span class="sr">Reorder</span></th>` : null}
+              ${host.rowDrag ? html`<th class="lead"><span class="sr">${host.text("reorder")}</span></th>` : null}
               ${host.selectable
                 ? html`<th class="lead">
                     <input
                       type="checkbox"
-                      aria-label="Select all rows"
+                      aria-label=${host.text("selectAllRows")}
                       .checked=${allPicked}
                       .indeterminate=${picked > 0 && !allPicked}
                       ?disabled=${pageIds.length === 0}
@@ -239,7 +239,7 @@ export function renderDataGrid(host: GridView) {
                     />
                   </th>`
                 : null}
-              ${host.innerRows ? html`<th class="lead"><span class="sr">Details</span></th>` : null}
+              ${host.innerRows ? html`<th class="lead"><span class="sr">${host.text("details")}</span></th>` : null}
               ${repeat(columns, (column) => column.key, (column) => {
                 const active = host.sortKey === column.key;
                 const sorting = host.canSort(column);
@@ -264,7 +264,7 @@ export function renderDataGrid(host: GridView) {
                               class="filter"
                               type="button"
                               data-filter=${column.key}
-                              aria-label=${`Filter ${column.label}`}
+                              aria-label=${host.text("filterNamed", { name: column.label })}
                               aria-haspopup="dialog"
                               aria-expanded=${filterOpen ? "true" : "false"}
                               aria-pressed=${selected.length > 0 ? "true" : "false"}
@@ -277,7 +277,7 @@ export function renderDataGrid(host: GridView) {
                               data-key=${column.key}
                               popover="auto"
                               role="group"
-                              aria-label=${`Filter ${column.label}`}
+                              aria-label=${host.text("filterNamed", { name: column.label })}
                               @toggle=${() => host.onFilterToggle(column.key)}
                             >
                               <div class="finder">
@@ -287,7 +287,7 @@ export function renderDataGrid(host: GridView) {
                                       <span>${value}</span>
                                       <button
                                         type="button"
-                                        aria-label=${`Remove ${value}`}
+                                        aria-label=${host.text("removeNamed", { name: value })}
                                         @mousedown=${(event: Event) => event.preventDefault()}
                                         @click=${() => host.pick(column.key, value)}
                                       >
@@ -298,8 +298,8 @@ export function renderDataGrid(host: GridView) {
                                 )}
                                 <input
                                   type="search"
-                                  aria-label=${`Search ${column.label}`}
-                                  placeholder="Search"
+                                  aria-label=${host.text("searchNamed", { name: column.label })}
+                                  placeholder=${host.text("search")}
                                   .value=${host.queries[column.key] ?? ""}
                                   @input=${(event: Event) =>
                                     host.search(column.key, (event.target as HTMLInputElement).value)}
@@ -342,25 +342,25 @@ export function renderDataGrid(host: GridView) {
                   <td colspan=${String(Math.max(span, 1))}>
                     <div class="pager">
                       <div class="pager-meta">
-                        ${host.pagination ? html`<span class="range">${rangeStart}–${rangeEnd} of ${matched.length}</span>` : nothing}
+                        ${host.pagination ? html`<span class="range">${host.text("range", { start: rangeStart, end: rangeEnd, count: matched.length })}</span>` : nothing}
                         ${host.selectable
-                          ? html`<span class="picked-count">${host.selected.length} selected</span>
+                          ? html`<span class="picked-count">${host.text("selectedCount", { count: host.selected.length })}</span>
                               <button type="button" class="select-all" @click=${() => host.selectFiltered()}>
                                 ${matched.length > 0 && matched.every((row: WkGridRow) => {
                                   const kids = childRows(row);
                                   const ids = [host.rowKey(row), ...(kids ? host.knownIds(kids) : [])];
                                   return ids.every((item) => host.selected.includes(item));
                                 })
-                                  ? "Clear selection"
-                                  : "Select all rows"}
+                                  ? host.text("clearSelection")
+                                  : host.text("selectAllRows")}
                               </button>`
                           : nothing}
                       </div>
                       ${host.pagination
                         ? html`<div class="pager-controls">
                             <label class="page-size">
-                              Rows per page
-                              <select aria-label="Rows per page" @change=${(event: Event) => host.onPageSize(event)}>
+                              ${host.text("rowsPerPage")}
+                              <select aria-label=${host.text("rowsPerPage")} @change=${(event: Event) => host.onPageSize(event)}>
                                 ${host.sizeChoices().map(
                                   (size: number) => html`<option value=${size} ?selected=${size === host.pageSize}>${size}</option>`,
                                 )}

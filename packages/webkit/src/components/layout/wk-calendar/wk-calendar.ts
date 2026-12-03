@@ -5,7 +5,6 @@ import { WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
-const weekday = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 type CalendarView = "days" | "months" | "years";
 
@@ -45,7 +44,14 @@ export class WkCalendar extends WkElement {
   static styles = [WkElement.styles, cssText(wkStyles)];
 
   private monthLabel(index: number, length: "long" | "short"): string {
-    return new Date(this.year, index, 1).toLocaleString(undefined, { month: length });
+    const lang = this.lang || document.documentElement.lang || undefined;
+    return new Date(this.year, index, 1).toLocaleString(lang, { month: length });
+  }
+
+  private weekdays(): string[] {
+    const lang = this.lang || document.documentElement.lang || undefined;
+    const format = new Intl.DateTimeFormat(lang, { weekday: "short" });
+    return Array.from({ length: 7 }, (_, index) => format.format(new Date(2024, 0, 7 + index)));
   }
 
   private shift(delta: number): void {
@@ -109,7 +115,7 @@ export class WkCalendar extends WkElement {
     ];
     return html`
       <div class="grid" role="grid" aria-label=${label}>
-        ${weekday.map((name) => html`<span class="dow">${name}</span>`)}
+        ${this.weekdays().map((name) => html`<span class="dow">${name}</span>`)}
         ${cells.map((day) =>
           day === null
             ? html`<span></span>`
@@ -126,7 +132,7 @@ export class WkCalendar extends WkElement {
 
   private renderMonths() {
     return html`
-      <div class="choices" role="listbox" aria-label="Month">
+      <div class="choices" role="listbox" aria-label=${this.text("month")}>
         ${Array.from({ length: 12 }, (_, index) => html`
           <button
             type="button"
@@ -143,7 +149,7 @@ export class WkCalendar extends WkElement {
   private renderYears() {
     const years = Array.from({ length: 12 }, (_, index) => this.yearStart + index);
     return html`
-      <div class="choices" role="listbox" aria-label=${`${years[0]} to ${years[11]}`}>
+      <div class="choices" role="listbox" aria-label=${this.text("yearRange", { from: years[0] ?? "", to: years[11] ?? "" })}>
         ${years.map((year) => html`
           <button
             type="button"
@@ -162,29 +168,29 @@ export class WkCalendar extends WkElement {
     const label = `${monthName} ${this.year}`;
     const [previous, next] =
       this.view === "years"
-        ? ["Previous years", "Next years"]
+        ? [this.text("previousYears"), this.text("nextYears")]
         : this.view === "months"
-          ? ["Previous year", "Next year"]
-          : ["Previous month", "Next month"];
+          ? [this.text("previousYear"), this.text("nextYear")]
+          : [this.text("previousMonth"), this.text("nextMonth")];
     return html`
       <div part="calendar">
         <div class="bar">
           <span class="nav">
             ${this.view === "days"
-              ? html`<button type="button" aria-label="Previous year" @click=${() => this.shiftYear(-1)}><wk-icon name="chevrons-left" size="sm"></wk-icon></button>`
+              ? html`<button type="button" aria-label=${this.text("previousYear")} @click=${() => this.shiftYear(-1)}><wk-icon name="chevrons-left" size="sm"></wk-icon></button>`
               : null}
             <button type="button" aria-label=${previous} @click=${() => this.shift(-1)}><wk-icon name="chevron-left" size="sm"></wk-icon></button>
           </span>
           <span class="title">
             <button
               type="button"
-              aria-label="Choose month"
+              aria-label=${this.text("chooseMonth")}
               aria-expanded=${this.view === "months" ? "true" : "false"}
               @click=${this.showMonths}
             >${monthName}</button>
             <button
               type="button"
-              aria-label="Choose year"
+              aria-label=${this.text("chooseYear")}
               aria-expanded=${this.view === "years" ? "true" : "false"}
               @click=${this.showYears}
             >${this.year}</button>
@@ -192,7 +198,7 @@ export class WkCalendar extends WkElement {
           <span class="nav">
             <button type="button" aria-label=${next} @click=${() => this.shift(1)}><wk-icon name="chevron-right" size="sm"></wk-icon></button>
             ${this.view === "days"
-              ? html`<button type="button" aria-label="Next year" @click=${() => this.shiftYear(1)}><wk-icon name="chevrons-right" size="sm"></wk-icon></button>`
+              ? html`<button type="button" aria-label=${this.text("nextYear")} @click=${() => this.shiftYear(1)}><wk-icon name="chevrons-right" size="sm"></wk-icon></button>`
               : null}
           </span>
         </div>

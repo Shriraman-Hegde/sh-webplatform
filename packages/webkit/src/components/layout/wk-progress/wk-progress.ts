@@ -45,7 +45,7 @@ export class WkProgress extends WkElement {
         aria-valuemin="0"
         aria-valuemax=${this.max}
         aria-valuenow=${this.value}
-        aria-label=${this.label || "Progress"}
+        aria-label=${this.fallback(this.label, "progress")}
       >
         <div class="fill" style="width:${this.percent}%"></div>
       </div>

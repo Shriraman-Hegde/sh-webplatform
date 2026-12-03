@@ -137,7 +137,7 @@ export class WkDataGrid extends WkElement {
     allPicked: false,
     rangeStart: 0,
     rangeEnd: 0,
-    empty: "No rows yet.",
+    empty: "",
   };
 
   private panel?: HTMLElement;
@@ -276,7 +276,7 @@ export class WkDataGrid extends WkElement {
       allPicked: pageIds.length > 0 && picked === pageIds.length,
       rangeStart: matched.length === 0 ? 0 : start + 1,
       rangeEnd: Math.min(matched.length, start + rows.length),
-      empty: filtering ? "No rows match these filters." : "No rows yet.",
+      empty: filtering ? this.text("noMatch") : this.text("noRows"),
     };
   }
 

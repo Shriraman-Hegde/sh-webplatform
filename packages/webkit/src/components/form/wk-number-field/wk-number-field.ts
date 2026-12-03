@@ -73,7 +73,7 @@ export class WkNumberField extends WkFormElement {
       <label>
         <span>${this.label}</span>
         <div class="row">
-          <button type="button" part="decrement" aria-label="Decrease" ?disabled=${this.disabled} @click=${() => this.bump(-1)}>−</button>
+          <button type="button" part="decrement" aria-label=${this.text("decrease")} ?disabled=${this.disabled} @click=${() => this.bump(-1)}>−</button>
           <input
             part="control"
             type="number"
@@ -88,7 +88,7 @@ export class WkNumberField extends WkFormElement {
             @input=${(event: Event) => this.commit(Number((event.target as HTMLInputElement).value), "wk-input")}
             @change=${(event: Event) => this.commit(Number((event.target as HTMLInputElement).value), "wk-change")}
           />
-          <button type="button" part="increment" aria-label="Increase" ?disabled=${this.disabled} @click=${() => this.bump(1)}>+</button>
+          <button type="button" part="increment" aria-label=${this.text("increase")} ?disabled=${this.disabled} @click=${() => this.bump(1)}>+</button>
         </div>
         ${fieldNotes(this)}
       </label>

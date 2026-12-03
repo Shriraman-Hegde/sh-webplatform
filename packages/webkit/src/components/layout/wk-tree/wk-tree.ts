@@ -31,7 +31,7 @@ export class WkTree extends WkElement {
 
   constructor() {
     super();
-    this.label = "Tree";
+    this.label = "";
     this.nodes = [];
     this.expanded = [];
     this.selected = "";
@@ -126,7 +126,7 @@ export class WkTree extends WkElement {
 
   render() {
     return html`
-      <ul role="tree" aria-label=${this.label} part="tree" @keydown=${this.onKey}>
+      <ul role="tree" aria-label=${this.fallback(this.label, "tree")} part="tree" @keydown=${this.onKey}>
         ${this.nodes.map((node) => this.branch(node))}
       </ul>
     `;

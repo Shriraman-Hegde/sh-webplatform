@@ -16,13 +16,13 @@ export class WkSkipLink extends WkElement {
   constructor() {
     super();
     this.href = "#main";
-    this.label = "Skip to content";
+    this.label = "";
   }
 
   static styles = [WkElement.styles, cssText(wkStyles)];
 
   render() {
-    return html`<a part="link" href=${this.href}>${this.label}</a>`;
+    return html`<a part="link" href=${this.href}>${this.fallback(this.label, "skipToContent")}</a>`;
   }
 }
 

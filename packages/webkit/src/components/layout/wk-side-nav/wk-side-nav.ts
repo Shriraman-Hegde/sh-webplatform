@@ -31,7 +31,7 @@ export class WkSideNav extends WkElement {
 
   constructor() {
     super();
-    this.label = "Navigation";
+    this.label = "";
     this.active = "";
     this.items = [];
   }
@@ -45,7 +45,7 @@ export class WkSideNav extends WkElement {
 
   render() {
     return html`
-      <nav aria-label=${this.label} part="nav">
+      <nav aria-label=${this.fallback(this.label, "navigation")} part="nav">
         ${this.items.map(
           (item) => html`
             <button type="button" aria-current=${item.id === this.active ? "page" : "false"} @click=${() => this.choose(item.id)}>

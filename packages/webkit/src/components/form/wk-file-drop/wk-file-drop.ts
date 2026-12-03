@@ -39,7 +39,7 @@ export class WkFileDrop extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Choose a file";
+    this.label = "";
     this.accept = "";
     this.multiple = false;
     this.icon = "";
@@ -128,8 +128,8 @@ export class WkFileDrop extends WkFormElement {
         @drop=${this.onDrop}
       >
         ${icon ? html`<wk-icon name=${icon} size="lg"></wk-icon>` : nothing}
-        <span>${this.label}</span>
-        <span class="browse">Browse</span>
+        <span>${this.fallback(this.label, "chooseFile")}</span>
+        <span class="browse">${this.text("browse")}</span>
         <input
           part="control"
           type="file"

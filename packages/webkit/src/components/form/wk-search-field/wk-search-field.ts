@@ -28,9 +28,9 @@ export class WkSearchField extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Search";
+    this.label = "";
     this.value = "";
-    this.placeholder = "Search";
+    this.placeholder = "";
   }
 
   static styles = [WkFormElement.styles, cssText(wkStyles), cssText(notes)];
@@ -61,7 +61,7 @@ export class WkSearchField extends WkFormElement {
     return html`
       <form role="search" @submit=${this.submitSearch}>
         <label>
-          <span class="label">${this.label}</span>
+          <span class="label">${this.fallback(this.label, "search")}</span>
           <div class="row">
             <wk-icon name="search" size="sm"></wk-icon>
             <input
@@ -69,7 +69,7 @@ export class WkSearchField extends WkFormElement {
               type="search"
               name=${this.name}
               .value=${this.value}
-              placeholder=${this.placeholder}
+              placeholder=${this.fallback(this.placeholder, "search")}
               ?disabled=${this.disabled}
               aria-invalid=${this.error ? "true" : "false"}
               aria-describedby=${describedBy(this)}

@@ -305,7 +305,7 @@ export class WkSelect extends WkFormElement {
             class="menu"
             part="menu"
             role="listbox"
-            aria-label=${this.label || "Options"}
+            aria-label=${this.fallback(this.label, "options")}
             tabindex="-1"
             popover=${this.hoist ? "manual" : nothing}
             ?hidden=${!this.hoist && !this.open}
