@@ -1,9 +1,17 @@
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-empty.css";
 import { WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
+
+function slotFilled(event: Event): boolean {
+  const slot = event.target;
+  if (!(slot instanceof HTMLSlotElement)) return false;
+  return slot.assignedNodes({ flatten: true }).some((node) =>
+    node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim()),
+  );
+}
 
 export class WkEmpty extends WkElement {
   static properties = {
@@ -14,22 +22,37 @@ export class WkEmpty extends WkElement {
   declare heading: string;
   declare icon: string;
 
+  #body = false;
+  #actions = false;
+
   constructor() {
     super();
     this.heading = "Nothing here";
-    this.icon = "search";
+    this.icon = "";
   }
 
   static styles = [WkElement.styles, cssText(wkStyles)];
 
+  private onSlot(event: Event, key: "body" | "actions"): void {
+    const filled = slotFilled(event);
+    if (key === "body" ? filled === this.#body : filled === this.#actions) return;
+    if (key === "body") this.#body = filled;
+    else this.#actions = filled;
+    this.requestUpdate();
+  }
+
   render() {
     const icon = this.icon.trim();
     return html`
-      <div>
-        ${icon ? html`<wk-icon name=${icon} size="lg"></wk-icon>` : null}
+      <div class="panel" role="status">
+        ${icon ? html`<wk-icon name=${icon} size="lg"></wk-icon>` : nothing}
         <h2>${this.heading}</h2>
-        <div class="body"><slot></slot></div>
-        <div class="actions"><slot name="actions"></slot></div>
+        <div class="body" ?hidden=${!this.#body}>
+          <slot @slotchange=${(event: Event) => this.onSlot(event, "body")}></slot>
+        </div>
+        <div class="actions" ?hidden=${!this.#actions}>
+          <slot name="actions" @slotchange=${(event: Event) => this.onSlot(event, "actions")}></slot>
+        </div>
       </div>
     `;
   }

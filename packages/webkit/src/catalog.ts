@@ -142,9 +142,10 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-pagination",
-    summary: "Page controls. page starts at 1.",
+    summary: "Page controls. page starts at 1. Previous and Next include chevrons. The current page uses aria-current.",
     example: `<wk-pagination page="1" pages="8"></wk-pagination>`,
     attributes: [
+      { name: "label", description: "Accessible name. Default Pagination" },
       { name: "value", description: "Current page, from 1. page is the same number." },
       { name: "page", description: "Same number as value" },
       { name: "pages", description: "Total pages" },
@@ -153,12 +154,13 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-drawer",
-    summary: "Side panel. Closes from the backdrop, Escape, or the close button.",
-    example: `<wk-drawer heading="Record" placement="end" open>Details</wk-drawer>`,
+    summary: "Side panel. size is sm, md, or lg. Closes from the backdrop, Escape, or the close button. Actions go in the actions slot, which stays hidden until it has content.",
+    example: `<wk-drawer heading="Record" placement="end" size="md" open>Details</wk-drawer>`,
     attributes: [
       { name: "open", description: "Show the panel" },
       { name: "heading", description: "Panel heading" },
       { name: "placement", description: "end | start" },
+      { name: "size", description: "sm | md | lg. Default md" },
     ],
     events: ["wk-close"],
   },
@@ -196,11 +198,11 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-empty",
-    summary: "Empty state. Body is the default slot. Actions go in the actions slot.",
+    summary: "Empty state. Body is the default slot. Actions go in the actions slot. icon is optional; a blank icon hides the glyph. Empty slots take no space.",
     example: `<wk-empty heading="No records" icon="search"><p>Try another filter.</p></wk-empty>`,
     attributes: [
       { name: "heading", description: "Heading" },
-      { name: "icon", description: "Icon name" },
+      { name: "icon", description: "Optional icon name. Blank hides the glyph" },
     ],
     events: [],
   },
@@ -496,11 +498,13 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-file-drop",
-    summary: "Drop zone. accept filters the dropped files. files is { name, size, type }[] after a drop or browse.",
-    example: `<wk-file-drop label="Attachments" name="files" accept="image/*"></wk-file-drop>`,
+    summary: "File picker. Browse works on its own. Set drop to also accept dragged files. icon names an optional glyph. accept filters the files. files is { name, size, type }[].",
+    example: `<wk-file-drop label="Attachments" name="files" icon="upload" drop accept="image/*"></wk-file-drop>`,
     attributes: [
       { name: "label", description: "Field label" },
       { name: "name", description: "Form name" },
+      { name: "icon", description: "Optional icon name. Blank hides the glyph" },
+      { name: "drop", description: "Accept dragged files. Off until set" },
       { name: "accept", description: "Accepted file types, such as image/* or .pdf" },
       { name: "multiple", description: "Allow several files" },
       { name: "value", description: "Property: File[]. A named control posts these files." },
@@ -532,12 +536,16 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-time-field",
-    summary: "Time field.",
+    summary: "Time field. value is HH:MM. The clock icon sits inside the field and opens the browser time picker. icon-position is start or end. part=control and part=picker.",
     example: `<wk-time-field label="Start" name="start" value="09:00"></wk-time-field>`,
     attributes: [
       { name: "label", description: "Field label" },
       { name: "name", description: "Form name" },
       { name: "value", description: "HH:MM" },
+      { name: "min", description: "Earliest time, HH:MM" },
+      { name: "max", description: "Latest time, HH:MM" },
+      { name: "step", description: "Step in seconds" },
+      { name: "icon-position", description: "start | end. Default end" },
       { name: "size", description: "sm | md | lg" },
       { name: "hint", description: "Helper text" },
       { name: "message", description: "Error or status text" },
@@ -607,9 +615,14 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-top-bar",
-    summary: "Page bar. Slots: start, default, end. part=bar.",
-    example: `<wk-top-bar title="Records"></wk-top-bar>`,
-    attributes: [{ name: "title", description: "Bar title" }],
+    summary: "Page bar. title, an optional subtitle, and an optional icon. Slots: start, default, end. The default slot is centered. Empty start and end slots take no space. A long title truncates. sticky pins the bar and lifts it. part=bar.",
+    example: `<wk-top-bar title="Records" subtitle="Open items" icon="folder"></wk-top-bar>`,
+    attributes: [
+      { name: "title", description: "Bar title. Blank hides the heading" },
+      { name: "subtitle", description: "Optional line under the title. Blank hides it" },
+      { name: "icon", description: "Optional icon beside the title. Blank hides it" },
+      { name: "sticky", description: "Pins the bar to the top of its scroller" },
+    ],
     events: [],
   },
   {
@@ -625,7 +638,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-skip-link",
-    summary: "Link that stays hidden until it receives focus.",
+    summary: "Link fixed to the top of the viewport. It stays hidden until it receives focus.",
     example: `<wk-skip-link href="#main"></wk-skip-link>`,
     attributes: [
       { name: "href", description: "Skip target. Default #main" },
@@ -646,19 +659,22 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-stack",
-    summary: "Slot layout with a gap. part=stack.",
+    summary: "Slot layout with a gap. align and justify are optional. part=stack.",
     example: `<wk-stack orientation="vertical" gap="md"></wk-stack>`,
     attributes: [
       { name: "orientation", description: "vertical | horizontal" },
       { name: "gap", description: "sm | md | lg" },
+      { name: "align", description: "start | center | end | stretch" },
+      { name: "justify", description: "start | center | end | between" },
     ],
     events: [],
   },
   {
     tag: "wk-split",
-    summary: "Two panes. Slots primary and secondary. position is a percent from 20 to 80.",
+    summary: "Two panes. Slots primary and secondary. orientation is horizontal or vertical. position is a percent from 20 to 80. Arrow keys move the divider.",
     example: `<wk-split position="40"></wk-split>`,
     attributes: [
+      { name: "orientation", description: "horizontal | vertical. Horizontal places the panes side by side" },
       { name: "value", description: "Divider percent, from 20 to 80. position is the same number." },
       { name: "position", description: "Same percent as value" },
     ],
@@ -690,14 +706,15 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-tree",
-    summary: "Nested tree. Branches use chevron icons. nodes is { id, label, children? }[]. expanded is the open ids.",
+    summary: "Nested tree. Arrow keys move. ArrowRight opens a branch. A leaf click selects it. nodes is { id, label, icon?, children? }[]. expanded is the open ids.",
     example: `<wk-tree label="Folders"></wk-tree>`,
     attributes: [
-      { name: "nodes", description: "Property: { id, label, children? }[]" },
+      { name: "nodes", description: "Property: { id, label, icon?, children? }[]" },
       { name: "value", description: "Open ids. The attribute is a comma-separated list. expanded is the same list." },
       { name: "expanded", description: "Same list as value" },
+      { name: "selected", description: "Selected leaf id" },
     ],
-    events: ["wk-change"],
+    events: ["wk-change", "wk-select"],
   },
   {
     tag: "wk-timeline",
@@ -726,9 +743,12 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-context-menu",
-    summary: "Right-click menu for the default slot. items is { value, label }[]. part=menu.",
+    summary: "Right-click menu for the default slot. Arrow keys move. The menu stays inside the viewport. items is { value, label, icon?, disabled? }[]. part=menu.",
     example: `<wk-context-menu></wk-context-menu>`,
-    attributes: [{ name: "items", description: "Property: { value, label }[]" }],
+    attributes: [
+      { name: "label", description: "Accessible name. Default Context menu" },
+      { name: "items", description: "Property: { value, label, icon?, disabled? }[]" },
+    ],
     events: ["wk-select"],
   },
   {
@@ -800,13 +820,14 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-stat",
-    summary: "Single figure with an optional change line. part=stat.",
+    summary: "Single figure with an optional icon and change line. Up and down trends include a chevron. part=stat.",
     example: `<wk-stat label="Open" value="12" change="+2" trend="up"></wk-stat>`,
     attributes: [
       { name: "label", description: "Stat name" },
       { name: "value", description: "Primary figure" },
       { name: "change", description: "Secondary change text" },
       { name: "trend", description: "up | down | flat" },
+      { name: "icon", description: "Optional icon name beside the label" },
     ],
     events: [],
   },
@@ -819,10 +840,15 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-code",
-    summary: "Inline or block code. part=code or part=block.",
-    example: `<wk-code>wk-button</wk-code>`,
-    attributes: [{ name: "block", description: "Renders a preformatted block" }],
-    events: [],
+    summary: "Inline or block code. label names a block. copy adds a button that copies the text. wrap lets a block break long lines. part=code or part=block.",
+    example: `<wk-code block label="button.ts" copy>const open = true;</wk-code>`,
+    attributes: [
+      { name: "label", description: "Optional name shown above a block" },
+      { name: "block", description: "Renders a preformatted block" },
+      { name: "copy", description: "Shows a button that copies the code. Off until set" },
+      { name: "wrap", description: "Wraps long lines in a block" },
+    ],
+    events: ["wk-copy"],
   },
   {
     tag: "wk-avatar-group",

@@ -1,9 +1,10 @@
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-file-drop.css";
 import notes from "../../../styles/components/wk-field-notes.css";
 import { WkFormElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
+import "../../layout/wk-icon/index.js";
 import { describedBy, fieldChromeProperties, fieldNotes, initFieldChrome } from "../field-notes.js";
 
 export type WkFileInfo = { name: string; size: number; type: string };
@@ -14,6 +15,8 @@ export class WkFileDrop extends WkFormElement {
     ...fieldChromeProperties,
     accept: { type: String },
     multiple: { type: Boolean, reflect: true },
+    icon: { type: String },
+    drop: { type: Boolean, reflect: true },
     value: { attribute: false },
     files: { attribute: false },
   };
@@ -27,6 +30,8 @@ export class WkFileDrop extends WkFormElement {
   declare message: string;
   declare accept: string;
   declare multiple: boolean;
+  declare icon: string;
+  declare drop: boolean;
   declare files: WkFileInfo[];
 
   #blobs: File[] = [];
@@ -34,9 +39,11 @@ export class WkFileDrop extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Drop files";
+    this.label = "Choose a file";
     this.accept = "";
     this.multiple = false;
+    this.icon = "";
+    this.drop = false;
     this.value = [];
   }
 
@@ -92,23 +99,35 @@ export class WkFileDrop extends WkFormElement {
     this.#commit([...(list ?? [])], true);
   }
 
+  private onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = this.drop && !this.disabled ? "copy" : "none";
+    if (!this.drop || this.disabled) return;
+    this.setAttribute("data-active", "");
+  }
+
+  private onDragLeave(): void {
+    this.removeAttribute("data-active");
+  }
+
+  private onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.removeAttribute("data-active");
+    if (!this.drop || this.disabled) return;
+    this.take(event.dataTransfer?.files ?? null);
+  }
+
   render() {
+    const icon = this.icon.trim();
     return html`
       <label
         part="drop"
         aria-describedby=${describedBy(this)}
-        @dragover=${(event: DragEvent) => {
-          if (this.disabled) return;
-          event.preventDefault();
-          this.setAttribute("data-active", "");
-        }}
-        @dragleave=${() => this.removeAttribute("data-active")}
-        @drop=${(event: DragEvent) => {
-          event.preventDefault();
-          this.removeAttribute("data-active");
-          this.take(event.dataTransfer?.files ?? null);
-        }}
+        @dragover=${this.onDragOver}
+        @dragleave=${this.onDragLeave}
+        @drop=${this.onDrop}
       >
+        ${icon ? html`<wk-icon name=${icon} size="lg"></wk-icon>` : nothing}
         <span>${this.label}</span>
         <span class="browse">Browse</span>
         <input
@@ -124,7 +143,7 @@ export class WkFileDrop extends WkFormElement {
       ${fieldNotes(this)}
       ${this.files.length
         ? html`<ul>${this.files.map((file) => html`<li>${file.name}</li>`)}</ul>`
-        : null}
+        : nothing}
     `;
   }
 }

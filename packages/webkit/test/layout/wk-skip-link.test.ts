@@ -7,5 +7,6 @@ describe("wk-skip-link", () => {
     const link = el.shadowRoot?.querySelector("a");
     expect(link?.getAttribute("href")).to.equal("#main");
     expect(link?.textContent).to.equal("Skip to content");
+    expect(getComputedStyle(link as HTMLElement).position).to.equal("fixed");
   });
 });

@@ -8,7 +8,7 @@ const meta: Meta = {
   component: "wk-skip-link",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Link that stays hidden until it receives focus.",
+    "Link fixed to the top of the viewport. It stays hidden until it receives focus.",
   ),
   argTypes: {
     href: attr("Skip target. Default #main"),

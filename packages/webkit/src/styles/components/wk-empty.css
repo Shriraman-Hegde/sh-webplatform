@@ -1,7 +1,7 @@
 :host {
   display: block;
 }
-div {
+.panel {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13,14 +13,16 @@ div {
 h2 {
   margin: 0;
   color: var(--wk-ink);
-  font-size: 1.15rem;
+  font-size: var(--wk-text-lg);
 }
-.body:empty,
-.actions:empty {
+.body[hidden],
+.actions[hidden] {
   display: none;
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--wk-space-2);
 }
 wk-icon {

@@ -8,12 +8,13 @@ const meta: Meta = {
   component: "wk-context-menu",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Right-click menu for the default slot. items is { value, label }[]. part=menu.",
+    "Right-click menu for the default slot. Arrow keys move. items is { value, label, icon?, disabled? }[]. part=menu.",
   ),
   argTypes: {
-    items: attr("Property: { value, label }[]", { control: false }),
+    label: attr("Accessible name"),
+    items: attr("Property: { value, label, icon?, disabled? }[]", { control: false }),
   },
-  render: () => html`<wk-context-menu .items=${[{ value: "edit", label: "Edit" }, { value: "remove", label: "Remove" }]}><p>Right-click this text</p></wk-context-menu>`,
+  render: () => html`<wk-context-menu .items=${[{ value: "edit", label: "Edit", icon: "file" }, { value: "remove", label: "Remove", disabled: true }]}><p>Right-click this text</p></wk-context-menu>`,
 };
 
 export default meta;

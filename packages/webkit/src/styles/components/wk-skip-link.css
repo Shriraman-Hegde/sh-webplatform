@@ -1,8 +1,9 @@
 :host { display: block; }
 a {
-  position: absolute;
-  left: var(--wk-space-4);
-  top: 0;
+  position: fixed;
+  z-index: 20;
+  inset-inline-start: var(--wk-space-4);
+  inset-block-start: 0;
   transform: translateY(-120%);
   background: var(--wk-accent);
   color: var(--wk-accent-ink);
@@ -10,5 +11,13 @@ a {
   padding: var(--wk-space-2) var(--wk-space-3);
   border-radius: var(--wk-radius);
   text-decoration: none;
+  transition: transform var(--wk-ease);
 }
-a:focus { transform: translateY(var(--wk-space-2)); outline: none; box-shadow: var(--wk-focus); }
+a:focus {
+  transform: translateY(var(--wk-space-2));
+  outline: none;
+  box-shadow: var(--wk-focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  a { transition: none; }
+}

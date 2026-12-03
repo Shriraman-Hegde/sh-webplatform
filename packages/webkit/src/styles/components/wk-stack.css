@@ -3,3 +3,11 @@ div { display: flex; flex-direction: column; gap: var(--wk-space-4); }
 :host([orientation="horizontal"]) div { flex-direction: row; flex-wrap: wrap; align-items: center; }
 :host([gap="sm"]) div { gap: var(--wk-space-2); }
 :host([gap="lg"]) div { gap: var(--wk-space-6); }
+:host([align="start"]) div { align-items: flex-start; }
+:host([align="center"]) div { align-items: center; }
+:host([align="end"]) div { align-items: flex-end; }
+:host([align="stretch"]) div { align-items: stretch; }
+:host([justify="start"]) div { justify-content: flex-start; }
+:host([justify="center"]) div { justify-content: center; }
+:host([justify="end"]) div { justify-content: flex-end; }
+:host([justify="between"]) div { justify-content: space-between; }

@@ -1,16 +1,19 @@
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-pagination.css";
 import { WkElement } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
+import "../wk-icon/index.js";
 
 export class WkPagination extends WkElement {
   static properties = {
+    label: { type: String },
     page: { type: Number, reflect: true },
     pages: { type: Number, reflect: true },
     value: { type: Number },
   };
 
+  declare label: string;
   declare page: number;
   declare pages: number;
 
@@ -26,6 +29,7 @@ export class WkPagination extends WkElement {
 
   constructor() {
     super();
+    this.label = "Pagination";
     this.page = 1;
     this.pages = 1;
   }
@@ -61,23 +65,25 @@ export class WkPagination extends WkElement {
   render() {
     const items = this.window();
     return html`
-      <nav aria-label="Pagination">
+      <nav aria-label=${this.label}>
         <button
           type="button"
           ?disabled=${this.page <= 1}
           @click=${() => this.go(this.page - 1)}
         >
-          Previous
+          <wk-icon name="chevron-left" size="sm"></wk-icon>
+          <span>Previous</span>
         </button>
         ${items[0] > 1
-          ? html`<button type="button" @click=${() => this.go(1)}>1</button
+          ? html`<button type="button" aria-label="Page 1" @click=${() => this.go(1)}>1</button
               ><span aria-hidden="true">…</span>`
-          : null}
+          : nothing}
         ${items.map(
           (n) => html`
             <button
               type="button"
-              aria-current=${n === this.page ? "page" : "false"}
+              aria-label="Page ${n}"
+              aria-current=${n === this.page ? "page" : nothing}
               @click=${() => this.go(n)}
             >
               ${n}
@@ -86,16 +92,17 @@ export class WkPagination extends WkElement {
         )}
         ${items[items.length - 1] < this.pages
           ? html`<span aria-hidden="true">…</span
-              ><button type="button" @click=${() => this.go(this.pages)}>
+              ><button type="button" aria-label="Page ${this.pages}" @click=${() => this.go(this.pages)}>
                 ${this.pages}
               </button>`
-          : null}
+          : nothing}
         <button
           type="button"
           ?disabled=${this.page >= this.pages}
           @click=${() => this.go(this.page + 1)}
         >
-          Next
+          <span>Next</span>
+          <wk-icon name="chevron-right" size="sm"></wk-icon>
         </button>
       </nav>
     `;

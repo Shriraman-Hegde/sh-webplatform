@@ -8,11 +8,24 @@ const meta: Meta = {
   component: "wk-file-drop",
   tags: ["autodocs"],
   parameters: componentDocs(
-    "Drop zone. accept filters the dropped files. files is { name, size, type }[] after a drop or browse.",
+    "File picker. Browse works on its own. Set drop to also accept dragged files. icon names an optional glyph. accept filters the files.",
   ),
+  args: {
+    label: "Attachments",
+    accept: "image/*",
+    icon: "upload",
+    multiple: true,
+    drop: true,
+  },
   argTypes: {
     label: attr("Field label"),
     name: attr("Form name"),
+    icon: attr("Optional icon name. Blank hides the glyph"),
+    drop: attr("Accept dragged files. Off until set", {
+      control: "boolean",
+      defaultValue: "false",
+      type: "boolean",
+    }),
     accept: attr("Accepted file types, such as image/* or .pdf"),
     multiple: attr("Allow several files", {
       control: "boolean",
@@ -34,10 +47,20 @@ const meta: Meta = {
       type: "boolean",
     }),
   },
-  render: () => html`<wk-file-drop label="Attachments" accept="image/*" multiple></wk-file-drop>`,
+  render: (args) => html`
+    <wk-file-drop
+      label=${args.label}
+      name="files"
+      accept=${args.accept}
+      icon=${args.icon}
+      ?multiple=${args.multiple}
+      ?drop=${args.drop}
+    ></wk-file-drop>
+  `,
 };
 
 export default meta;
 type Story = StoryObj;
 
 export const Overview: Story = {};
+export const BrowseOnly: Story = { args: { icon: "", drop: false } };

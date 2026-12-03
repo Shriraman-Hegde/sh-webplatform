@@ -14,7 +14,11 @@
   box-shadow: var(--wk-shadow-md);
 }
 button {
-  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--wk-space-2);
+  min-height: 2.75rem;
+  text-align: start;
   font: inherit;
   border: 0;
   background: transparent;
@@ -23,5 +27,7 @@ button {
   padding: var(--wk-space-2) var(--wk-space-3);
   cursor: pointer;
 }
-button:hover { background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface)); }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--wk-accent) 8%, var(--wk-surface)); }
 button:focus-visible { outline: none; box-shadow: var(--wk-focus); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+wk-icon { color: var(--wk-muted); }

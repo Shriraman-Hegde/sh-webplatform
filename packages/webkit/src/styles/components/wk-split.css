@@ -1,10 +1,35 @@
 :host { display: block; }
 .split { display: grid; min-height: 8rem; }
-.pane { min-width: 0; overflow: auto; }
+.pane { min-width: 0; min-height: 0; overflow: auto; }
 button {
+  position: relative;
   border: 0;
   padding: 0;
-  background: var(--wk-border);
+  background: transparent;
   cursor: col-resize;
+  touch-action: none;
 }
+button::before {
+  content: "";
+  position: absolute;
+  background: var(--wk-border);
+  border-radius: 1px;
+}
+:host(:not([orientation="vertical"])) button::before {
+  inset-block: var(--wk-space-2);
+  inset-inline: auto;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+}
+:host([orientation="vertical"]) button { cursor: row-resize; }
+:host([orientation="vertical"]) button::before {
+  inset-inline: var(--wk-space-2);
+  inset-block: auto;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+button:hover::before,
+button:focus-visible::before { background: var(--wk-accent); }
 button:focus-visible { outline: none; box-shadow: var(--wk-focus); }
