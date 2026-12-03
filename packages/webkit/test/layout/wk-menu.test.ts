@@ -27,7 +27,7 @@ describe("wk-menu", () => {
     await el.updateComplete;
     const buttons = [...(el.shadowRoot?.querySelectorAll("[role=menuitem]") ?? [])] as HTMLButtonElement[];
     expect(buttons[0]?.querySelector("wk-icon")?.getAttribute("name")).to.equal("file");
-    expect(buttons[1]?.disabled).to.equal(true);
+    expect(buttons[1]?.getAttribute("aria-disabled")).to.equal("true");
     buttons[1]?.click();
     expect(el.open).to.equal(true);
   });
@@ -51,6 +51,30 @@ describe("wk-menu", () => {
     trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     await el.updateComplete;
     expect(el.open).to.equal(true);
-    expect(el.shadowRoot?.activeElement).to.equal(el.shadowRoot?.querySelector("[role=menuitem]:not(:disabled)"));
+    expect(el.shadowRoot?.activeElement).to.equal(el.shadowRoot?.querySelector("[role=menuitem]"));
+  });
+
+  it("returns focus to the trigger when Tab closes the menu", async () => {
+    const el = await fixture<WkMenu>(html`<wk-menu .items=${items} open></wk-menu>`);
+    await el.updateComplete;
+    const item = el.shadowRoot?.querySelector("[role=menuitem]") as HTMLButtonElement;
+    item.focus();
+    item.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    await el.updateComplete;
+    expect(el.open).to.equal(false);
+    expect(el.shadowRoot?.activeElement).to.equal(el.shadowRoot?.querySelector(".trigger"));
+  });
+
+  it("moves to the next label that starts with a typed letter", async () => {
+    const el = await fixture<WkMenu>(html`<wk-menu .items=${items} open></wk-menu>`);
+    await el.updateComplete;
+    const item = el.shadowRoot?.querySelector("[role=menuitem]") as HTMLButtonElement;
+    item.focus();
+    item.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true }));
+    expect(el.shadowRoot?.activeElement?.textContent).to.include("Remove");
+    expect(el.open).to.equal(true);
+    const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+    item.dispatchEvent(space);
+    expect(space.defaultPrevented).to.equal(false);
   });
 });

@@ -4,31 +4,47 @@ import wkStyles from "../../../styles/components/wk-menubar.css";
 import { WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
+import type { WkMenuItem } from "../wk-menu/wk-menu.js";
 
 export type WkMenuBarCommand = {
+  type?: "command";
   value?: string;
   label?: string;
   icon?: string;
   shortcut?: string;
   disabled?: boolean;
   separator?: boolean;
+  group?: string;
+  checked?: boolean;
 };
 
-export type WkMenuBarItem = { id: string; label: string; items: WkMenuBarCommand[] };
+export type WkMenuBarItem = { id: string; label: string; items: Array<WkMenuBarCommand | { type: "separator" }> };
 
 const gap = 4;
+let barSerial = 0;
+
+function isSeparator(item: WkMenuItem | { type: "separator" } | WkMenuBarCommand): boolean {
+  return item.type === "separator" || ("separator" in item && item.separator === true);
+}
+
+function isLetter(key: string): boolean {
+  return /^\p{L}$/u.test(key);
+}
 
 export class WkMenubar extends WkElement {
   static properties = {
     label: { type: String },
     menus: { attribute: false },
     open: { type: String },
+    tabStop: { state: true },
   };
 
   declare label: string;
   declare menus: WkMenuBarItem[];
   declare open: string;
+  declare tabStop: string;
 
+  #uid = `wk-menubar-${++barSerial}`;
   #keyboard = false;
   #focusEnd = false;
   #overlay?: OverlayWatch;
@@ -38,6 +54,7 @@ export class WkMenubar extends WkElement {
     this.label = "Menu";
     this.menus = [];
     this.open = "";
+    this.tabStop = "";
   }
 
   static styles = [WkElement.styles, cssText(wkStyles)];
@@ -54,6 +71,10 @@ export class WkMenubar extends WkElement {
     super.disconnectedCallback();
   }
 
+  protected willUpdate(): void {
+    if (!this.menus.some((menu) => menu.id === this.tabStop)) this.tabStop = this.menus[0]?.id ?? "";
+  }
+
   protected updated(changed: Map<string, unknown>): void {
     if (changed.has("open") || changed.has("menus")) this.#sync();
     this.#overlay?.sync();
@@ -61,7 +82,7 @@ export class WkMenubar extends WkElement {
     this.#keyboard = false;
     const end = this.#focusEnd;
     this.#focusEnd = false;
-    this.#focusCommand(this.open, end ? -1 : 0);
+    this.#focusEnabled(this.open, end);
   }
 
   #onDocPointer = (event: Event): void => {
@@ -78,15 +99,21 @@ export class WkMenubar extends WkElement {
     return this.renderRoot.querySelector(`.panel[data-id="${CSS.escape(id)}"]`);
   }
 
-  #commands(id: string): HTMLButtonElement[] {
-    return [...(this.#panel(id)?.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)") ?? [])];
+  #rows(id: string): HTMLButtonElement[] {
+    return [...(this.#panel(id)?.querySelectorAll<HTMLButtonElement>("button.item") ?? [])];
   }
 
-  #focusCommand(id: string, index: number): void {
-    const items = this.#commands(id);
-    if (!items.length) return;
-    const next = index < 0 ? items.length - 1 : index;
-    items[next]?.focus();
+  #enabled(id: string): HTMLButtonElement[] {
+    return this.#rows(id).filter((row) => row.getAttribute("aria-disabled") !== "true");
+  }
+
+  #focusEnabled(id: string, end: boolean): void {
+    const rows = this.#enabled(id);
+    if (!rows.length) {
+      this.#trigger(id)?.focus();
+      return;
+    }
+    (end ? rows[rows.length - 1] : rows[0])?.focus();
   }
 
   #sync(): void {
@@ -127,21 +154,19 @@ export class WkMenubar extends WkElement {
 
   #toggle(id: string): void {
     this.#keyboard = false;
+    this.tabStop = id;
     this.open = this.open === id ? "" : id;
   }
 
-  #hover(id: string): void {
-    if (!this.open || this.open === id) return;
-    this.#keyboard = false;
-    this.open = id;
-  }
-
-  #choose(item: WkMenuBarCommand): void {
-    if (item.disabled || item.separator) return;
+  #choose(menuId: string, item: WkMenuBarCommand): void {
+    if (item.disabled || isSeparator(item)) return;
+    const id = menuId;
     this.open = "";
+    this.tabStop = id;
+    this.#trigger(id)?.focus();
     this.dispatchEvent(
       new CustomEvent("wk-select", {
-        detail: { value: item.value ?? "" },
+        detail: { menu: id, value: item.value ?? "" },
         bubbles: true,
         composed: true,
       }),
@@ -155,17 +180,48 @@ export class WkMenubar extends WkElement {
     return ids[(index + delta + ids.length) % ids.length] ?? "";
   }
 
+  #moveTop(next: string, openNeighbor: boolean): void {
+    this.tabStop = next;
+    if (!openNeighbor) {
+      this.#trigger(next)?.focus();
+      return;
+    }
+    this.#focusEnd = false;
+    if (this.open === next) {
+      this.#focusEnabled(next, false);
+      return;
+    }
+    this.#keyboard = true;
+    this.open = next;
+  }
+
+  #matchLetter(key: string, rows: HTMLButtonElement[]): void {
+    if (key.length !== 1 || !rows.length) return;
+    const active = (this.renderRoot as ShadowRoot).activeElement;
+    const start = rows.findIndex((row) => row === active);
+    const needle = key.toLocaleLowerCase();
+    for (let step = 1; step <= rows.length; step += 1) {
+      const row = rows[(Math.max(start, 0) + step) % rows.length];
+      const label = (row?.querySelector(".label")?.textContent ?? row?.textContent ?? "").trim().toLocaleLowerCase();
+      if (label.startsWith(needle)) {
+        if (row?.classList.contains("trigger")) this.tabStop = row.dataset.id ?? this.tabStop;
+        row?.focus();
+        return;
+      }
+    }
+  }
+
   #onKey(event: KeyboardEvent): void {
-    if (!this.menus.length) return;
+    if (!this.menus.length || event.altKey || event.ctrlKey || event.metaKey) return;
     const active = (this.renderRoot as ShadowRoot).activeElement;
     const inPanel = active instanceof HTMLElement && Boolean(active.closest(".panel"));
-    const current = inPanel ? this.open : active instanceof HTMLElement ? active.dataset.id ?? this.open : this.open;
+    const current = inPanel ? this.open : active instanceof HTMLElement ? active.dataset.id ?? this.tabStop : this.tabStop;
 
-    if (event.key === "Escape") {
-      if (!this.open) return;
+    if ((event.key === "Escape" || event.key === "Tab") && this.open) {
       event.preventDefault();
       const id = this.open;
       this.open = "";
+      this.tabStop = id;
       this.#trigger(id)?.focus();
       return;
     }
@@ -173,55 +229,52 @@ export class WkMenubar extends WkElement {
     if (!inPanel) {
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
-        const next = this.#step(current || this.menus[0].id, event.key === "ArrowRight" ? 1 : -1);
-        if (this.open) {
-          this.#keyboard = true;
-          this.open = next;
-        }
-        this.#trigger(next)?.focus();
+        this.#moveTop(this.#step(current || this.menus[0].id, event.key === "ArrowRight" ? 1 : -1), Boolean(this.open));
         return;
       }
       if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
         const next = event.key === "Home" ? this.menus[0].id : this.menus[this.menus.length - 1].id;
-        if (this.open) {
-          this.#keyboard = true;
-          this.open = next;
-        }
-        this.#trigger(next)?.focus();
+        this.#moveTop(next, Boolean(this.open));
         return;
       }
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const id = current || this.menus[0].id;
+        this.tabStop = id;
         this.#focusEnd = event.key === "ArrowUp";
         if (this.open === id) {
-          this.#focusCommand(id, this.#focusEnd ? -1 : 0);
+          this.#focusEnabled(id, this.#focusEnd);
           return;
         }
         this.#keyboard = true;
         this.open = id;
+        return;
+      }
+      if (isLetter(event.key)) {
+        this.#matchLetter(event.key, [...this.renderRoot.querySelectorAll<HTMLButtonElement>("button.trigger")]);
       }
       return;
     }
 
-    const items = this.#commands(this.open);
-    const index = items.indexOf(active as HTMLButtonElement);
+    const rows = this.#rows(this.open);
+    const index = rows.indexOf(active as HTMLButtonElement);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (!items.length) return;
+      if (!rows.length) return;
       const next = event.key === "ArrowDown"
-        ? (Math.max(index, 0) + 1) % items.length
-        : (index <= 0 ? items.length : index) - 1;
-      items[next]?.focus();
+        ? (Math.max(index, 0) + 1) % rows.length
+        : (index <= 0 ? rows.length : index) - 1;
+      rows[next]?.focus();
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      this.#focusCommand(this.open, event.key === "Home" ? 0 : -1);
+      (event.key === "Home" ? rows[0] : rows[rows.length - 1])?.focus();
     } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      const next = this.#step(this.open, event.key === "ArrowRight" ? 1 : -1);
-      this.#keyboard = true;
-      this.open = next;
+      this.#moveTop(this.#step(this.open, event.key === "ArrowRight" ? 1 : -1), true);
+    } else if (isLetter(event.key)) {
+      event.preventDefault();
+      this.#matchLetter(event.key, rows);
     }
   }
 
@@ -229,8 +282,9 @@ export class WkMenubar extends WkElement {
     return html`
       <div class="bar" part="bar" role="menubar" aria-label=${this.label} aria-orientation="horizontal" @keydown=${this.#onKey}>
         ${this.menus.map((menu) => {
-          const reserve = menu.items.some((item) => item.icon?.trim());
+          const reserve = menu.items.some((item) => !isSeparator(item) && (item.icon?.trim() || item.group));
           const expanded = this.open === menu.id;
+          const checkedGroups = new Set<string>();
           return html`
             <div class="menu">
               <button
@@ -239,16 +293,16 @@ export class WkMenubar extends WkElement {
                 type="button"
                 role="menuitem"
                 data-id=${menu.id}
+                tabindex=${menu.id === this.tabStop ? "0" : "-1"}
                 aria-haspopup="menu"
                 aria-expanded=${expanded ? "true" : "false"}
-                aria-controls=${`menu-${menu.id}`}
+                aria-controls=${`${this.#uid}-${menu.id}`}
                 @click=${() => this.#toggle(menu.id)}
-                @mouseenter=${() => this.#hover(menu.id)}
               >
-                ${menu.label}
+                <span class="label">${menu.label}</span>
               </button>
               <div
-                id=${`menu-${menu.id}`}
+                id=${`${this.#uid}-${menu.id}`}
                 class="panel"
                 part="menu"
                 popover="manual"
@@ -257,16 +311,24 @@ export class WkMenubar extends WkElement {
                 data-id=${menu.id}
               >
                 ${menu.items.map((item) => {
-                  if (item.separator) return html`<div class="rule" part="separator" role="separator"></div>`;
-                  const icon = item.icon?.trim();
+                  if (isSeparator(item)) return html`<div class="rule" part="separator" role="separator"></div>`;
+                  const group = item.group?.trim() ?? "";
+                  let checked = false;
+                  if (group && item.checked && !checkedGroups.has(group)) {
+                    checkedGroups.add(group);
+                    checked = true;
+                  }
+                  const icon = checked ? "check" : item.icon?.trim();
                   return html`
                     <button
                       class="item"
                       part="item"
                       type="button"
-                      role="menuitem"
-                      ?disabled=${item.disabled}
-                      @click=${() => this.#choose(item)}
+                      role=${group ? "menuitemradio" : "menuitem"}
+                      aria-disabled=${item.disabled ? "true" : "false"}
+                      aria-checked=${group ? (checked ? "true" : "false") : nothing}
+                      aria-keyshortcuts=${item.shortcut || nothing}
+                      @click=${() => this.#choose(menu.id, item)}
                     >
                       ${icon
                         ? html`<wk-icon name=${icon} size="sm"></wk-icon>`
@@ -274,7 +336,7 @@ export class WkMenubar extends WkElement {
                           ? html`<span class="glyph"></span>`
                           : nothing}
                       <span class="label">${item.label ?? ""}</span>
-                      ${item.shortcut ? html`<span class="shortcut">${item.shortcut}</span>` : nothing}
+                      ${item.shortcut ? html`<span class="shortcut" aria-hidden="true">${item.shortcut}</span>` : nothing}
                     </button>
                   `;
                 })}
