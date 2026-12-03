@@ -19,7 +19,8 @@ label {
   align-items: center;
   gap: var(--wk-space-2);
   min-height: var(--wk-control-h);
-  padding: var(--wk-space-2) calc(var(--wk-control-pad-x, 0.75rem) + 1.35rem) var(--wk-space-2) var(--wk-space-2);
+  padding-block: var(--wk-space-2);
+  padding-inline: var(--wk-space-2) calc(var(--wk-control-pad-x, 0.75rem) + 1.35rem);
   border-radius: var(--wk-radius);
   border: 1px solid var(--wk-border);
   background: var(--wk-surface);
@@ -88,7 +89,7 @@ label {
 .chevron {
   position: absolute;
   top: 50%;
-  right: var(--wk-control-pad-x, 0.75rem);
+  inset-inline-end: var(--wk-control-pad-x, 0.75rem);
   transform: translateY(-50%);
   color: var(--wk-muted);
   display: inline-flex;
@@ -123,8 +124,7 @@ label {
 }
 .menu:not([popover]) {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
 }
 :host([placement="bottom"]) .menu:not([popover]),
 :host(:not([placement])) .menu:not([popover]) {
@@ -135,15 +135,15 @@ label {
 }
 :host([placement="start"]) .menu:not([popover]) {
   top: 0;
-  right: calc(100% + var(--wk-space-1));
-  left: auto;
+  inset-inline-end: calc(100% + var(--wk-space-1));
+  inset-inline-start: auto;
   width: max-content;
   min-width: 100%;
 }
 :host([placement="end"]) .menu:not([popover]) {
   top: 0;
-  left: calc(100% + var(--wk-space-1));
-  right: auto;
+  inset-inline-start: calc(100% + var(--wk-space-1));
+  inset-inline-end: auto;
   width: max-content;
   min-width: 100%;
 }

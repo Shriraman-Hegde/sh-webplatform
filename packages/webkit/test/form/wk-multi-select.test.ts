@@ -212,6 +212,20 @@ describe("wk-multi-select", () => {
     expect(el.shadowRoot!.activeElement).to.equal(trigger(el));
   });
 
+  it("puts the chevron on the end side when right to left", async () => {
+    const el = await fixture<WkMultiSelect>(html`
+      <wk-multi-select label="People" dir="rtl" .options=${people}></wk-multi-select>
+    `);
+    const chevron = el.shadowRoot!.querySelector(".chevron") as HTMLElement;
+    const box = el.shadowRoot!.querySelector(".box") as HTMLElement;
+    const chevronBox = chevron.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    expect(chevronBox.left + chevronBox.width / 2).to.be.lessThan(boxRect.left + boxRect.width / 2);
+    expect(Number.parseFloat(getComputedStyle(box).paddingLeft)).to.be.greaterThan(
+      Number.parseFloat(getComputedStyle(box).paddingRight),
+    );
+  });
+
   it("hoists the menu onto the top layer", async () => {
     const el = await fixture<WkMultiSelect>(html`
       <wk-multi-select hoist label="People" .options=${people}></wk-multi-select>

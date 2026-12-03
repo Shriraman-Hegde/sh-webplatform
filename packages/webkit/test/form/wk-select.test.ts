@@ -92,6 +92,41 @@ describe("wk-select", () => {
     expect(el.value).to.equal("beta");
   });
 
+  it("puts the chevron and the start menu on the end and start sides when right to left", async () => {
+    const el = await fixture<WkSelect>(html`
+      <wk-select label="Team" value="alpha" placement="start" dir="rtl" .options=${options}></wk-select>
+    `);
+    const chevron = el.shadowRoot?.querySelector(".chevron") as HTMLElement;
+    const trigger = el.shadowRoot?.querySelector(".trigger") as HTMLButtonElement;
+    const menu = el.shadowRoot?.querySelector(".menu") as HTMLElement;
+    const chevronBox = chevron.getBoundingClientRect();
+    const triggerBox = trigger.getBoundingClientRect();
+    expect(chevronBox.left + chevronBox.width / 2).to.be.lessThan(triggerBox.left + triggerBox.width / 2);
+    expect(Number.parseFloat(getComputedStyle(trigger).paddingLeft)).to.be.greaterThan(
+      Number.parseFloat(getComputedStyle(trigger).paddingRight),
+    );
+    trigger.click();
+    await el.updateComplete;
+    const menuStyle = getComputedStyle(menu);
+    const menuBox = menu.getBoundingClientRect();
+    const rules = [...el.shadowRoot!.adoptedStyleSheets].flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText));
+    console.log(JSON.stringify({
+      placement: el.getAttribute("placement"),
+      hasStartRule: rules.some((rule) => rule.includes("placement=\"start\"") || rule.includes("placement='start'")),
+      open: el.open,
+      hidden: menu.hidden,
+      popover: menu.getAttribute("popover"),
+      position: menuStyle.position,
+      left: menuStyle.left,
+      right: menuStyle.right,
+      insetInlineStart: menuStyle.insetInlineStart,
+      insetInlineEnd: menuStyle.insetInlineEnd,
+      menuLeft: menuBox.left,
+      triggerRight: triggerBox.right,
+    }));
+    expect(menuBox.left).to.be.greaterThan(triggerBox.right - 1);
+  });
+
   it("is accessible", async () => {
     const el = await fixture<WkSelect>(
       html`<wk-select label="Team" value="alpha" .options=${options}></wk-select>`,

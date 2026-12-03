@@ -17,8 +17,9 @@ label {
   font-weight: 400;
   width: 100%;
   min-height: var(--wk-control-h);
-  padding: 0 calc(var(--wk-control-pad-x) + 1.35rem) 0
-    var(--wk-control-pad-x, 0.75rem);
+  padding-block: 0;
+  padding-inline: var(--wk-control-pad-x, 0.75rem)
+    calc(var(--wk-control-pad-x, 0.75rem) + 1.35rem);
   border-radius: var(--wk-radius);
   border: 1px solid var(--wk-border);
   background: var(--wk-surface);
@@ -34,7 +35,7 @@ label {
     box-shadow var(--wk-ease);
 }
 .field:has(.lead) .trigger {
-  padding-left: 2.35rem;
+  padding-inline-start: 2.35rem;
 }
 .trigger:focus-visible,
 :host([open]) .trigger {
@@ -56,10 +57,10 @@ label {
   pointer-events: none;
 }
 .lead {
-  left: 0.75rem;
+  inset-inline-start: 0.75rem;
 }
 .chevron {
-  right: var(--wk-control-pad-x, 0.75rem);
+  inset-inline-end: var(--wk-control-pad-x, 0.75rem);
   transition: transform var(--wk-ease);
 }
 :host([open]) .chevron {
@@ -96,8 +97,7 @@ label {
 }
 .menu:not([popover]) {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
 }
 :host([placement="bottom"]) .menu:not([popover]),
 :host(:not([placement])) .menu:not([popover]) {
@@ -108,15 +108,15 @@ label {
 }
 :host([placement="start"]) .menu:not([popover]) {
   top: 0;
-  right: calc(100% + var(--wk-space-1));
-  left: auto;
+  inset-inline-end: calc(100% + var(--wk-space-1));
+  inset-inline-start: auto;
   width: max-content;
   min-width: 100%;
 }
 :host([placement="end"]) .menu:not([popover]) {
   top: 0;
-  left: calc(100% + var(--wk-space-1));
-  right: auto;
+  inset-inline-start: calc(100% + var(--wk-space-1));
+  inset-inline-end: auto;
   width: max-content;
   min-width: 100%;
 }

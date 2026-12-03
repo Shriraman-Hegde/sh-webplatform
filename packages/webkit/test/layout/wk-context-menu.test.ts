@@ -7,10 +7,13 @@ describe("wk-context-menu", () => {
     const el = await fixture<WkContextMenu>(html`
       <wk-context-menu .items=${[{ value: "copy", label: "Copy" }]}><span>Row</span></wk-context-menu>
     `);
+    const panel = el.shadowRoot?.querySelector(".panel") as HTMLElement;
+    expect(getComputedStyle(panel).display).to.equal("none");
     const target = el.shadowRoot?.querySelector(".target") as HTMLElement;
     target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 12, clientY: 20 }));
     await el.updateComplete;
     expect(el.open).to.equal(true);
+    expect(getComputedStyle(panel).display).to.equal("grid");
     let value = "";
     el.addEventListener("wk-select", ((event: CustomEvent<{ value: string }>) => {
       value = event.detail.value;
