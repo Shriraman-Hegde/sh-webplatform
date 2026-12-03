@@ -733,7 +733,7 @@ export const componentCatalog: ComponentDoc[] = [
   },
   {
     tag: "wk-menubar",
-    summary: "Menu bar. menus is { id, label, items }[]. A command is { value, label, icon?, shortcut?, disabled?, group?, checked? }. A separator is { type: \"separator\" }. One tab stop. Arrow keys move. wk-select detail is { menu, value }.",
+    summary: "Menu bar. menus is { id, label, items }[]. A command is { value, label, icon?, shortcut?, disabled?, group?, checked? }. A separator is { type: \"separator\" }. One tab stop. Arrow keys move. wk-select detail is { value }.",
     example: `<wk-menubar label="Menu"></wk-menubar>`,
     attributes: [
       { name: "label", description: "Accessible name" },

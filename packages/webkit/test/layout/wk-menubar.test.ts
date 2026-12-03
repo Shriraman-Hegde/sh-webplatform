@@ -13,15 +13,12 @@ describe("wk-menubar", () => {
     menu.click();
     await el.updateComplete;
     expect(el.open).to.equal("file");
-    let value = "";
-    let menuId = "";
-    el.addEventListener("wk-select", ((event: CustomEvent<{ menu: string; value: string }>) => {
-      menuId = event.detail.menu;
-      value = event.detail.value;
+    let detail: { value?: string } = {};
+    el.addEventListener("wk-select", ((event: CustomEvent<{ value: string }>) => {
+      detail = event.detail;
     }) as EventListener);
     item.click();
-    expect(menuId).to.equal("file");
-    expect(value).to.equal("new");
+    expect(detail).to.deep.equal({ value: "new" });
     expect(el.open).to.equal("");
   });
 

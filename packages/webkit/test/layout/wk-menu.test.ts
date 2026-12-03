@@ -54,12 +54,25 @@ describe("wk-menu", () => {
     expect(el.shadowRoot?.activeElement).to.equal(el.shadowRoot?.querySelector("[role=menuitem]"));
   });
 
-  it("returns focus to the trigger when Tab closes the menu", async () => {
+  it("closes on Tab and leaves that key to move focus onward", async () => {
+    const el = await fixture<WkMenu>(html`<wk-menu .items=${items} open></wk-menu>`);
+    await el.updateComplete;
+    const item = el.shadowRoot?.querySelector("[role=menuitem]") as HTMLButtonElement;
+    expect(item.tabIndex).to.equal(-1);
+    item.focus();
+    const tab = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    item.dispatchEvent(tab);
+    await el.updateComplete;
+    expect(tab.defaultPrevented).to.equal(false);
+    expect(el.open).to.equal(false);
+  });
+
+  it("returns focus to the trigger when Escape closes the menu", async () => {
     const el = await fixture<WkMenu>(html`<wk-menu .items=${items} open></wk-menu>`);
     await el.updateComplete;
     const item = el.shadowRoot?.querySelector("[role=menuitem]") as HTMLButtonElement;
     item.focus();
-    item.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    item.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await el.updateComplete;
     expect(el.open).to.equal(false);
     expect(el.shadowRoot?.activeElement).to.equal(el.shadowRoot?.querySelector(".trigger"));

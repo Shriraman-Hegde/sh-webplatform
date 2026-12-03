@@ -196,7 +196,6 @@ export class WkMenu extends WkElement {
       return;
     }
     if (event.key === "Tab" && this.open) {
-      event.preventDefault();
       this.open = false;
       return;
     }
@@ -217,9 +216,13 @@ export class WkMenu extends WkElement {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rows = this.#rows();
     const current = rows.findIndex((row) => event.composedPath().includes(row));
-    if (event.key === "Escape" || event.key === "Tab") {
+    if (event.key === "Escape") {
       event.preventDefault();
       this.#closeToTrigger();
+      return;
+    }
+    if (event.key === "Tab") {
+      this.open = false;
       return;
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -299,6 +302,7 @@ export class WkMenu extends WkElement {
               part="item"
               type="button"
               role=${group ? "menuitemradio" : "menuitem"}
+              tabindex="-1"
               value=${item.value ?? ""}
               aria-disabled=${item.disabled ? "true" : "false"}
               aria-checked=${group ? (checked ? "true" : "false") : nothing}

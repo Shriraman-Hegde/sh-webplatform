@@ -167,7 +167,7 @@ export class WkMenubar extends WkElement {
     this.#trigger(id)?.focus();
     this.dispatchEvent(
       new CustomEvent("wk-select", {
-        detail: { menu: id, value: item.value ?? "" },
+        detail: { value: item.value ?? "" },
         bubbles: true,
         composed: true,
       }),
@@ -218,12 +218,16 @@ export class WkMenubar extends WkElement {
     const inPanel = active instanceof HTMLElement && Boolean(active.closest(".panel"));
     const current = inPanel ? this.open : active instanceof HTMLElement ? active.dataset.id ?? this.tabStop : this.tabStop;
 
-    if ((event.key === "Escape" || event.key === "Tab") && this.open) {
+    if (event.key === "Escape" && this.open) {
       event.preventDefault();
       const id = this.open;
       this.open = "";
       this.tabStop = id;
       this.#trigger(id)?.focus();
+      return;
+    }
+    if (event.key === "Tab" && this.open) {
+      this.open = "";
       return;
     }
 
@@ -326,6 +330,7 @@ export class WkMenubar extends WkElement {
                       part="item"
                       type="button"
                       role=${group ? "menuitemradio" : "menuitem"}
+                      tabindex="-1"
                       aria-disabled=${item.disabled ? "true" : "false"}
                       aria-checked=${group ? (checked ? "true" : "false") : nothing}
                       aria-keyshortcuts=${item.shortcut || nothing}
