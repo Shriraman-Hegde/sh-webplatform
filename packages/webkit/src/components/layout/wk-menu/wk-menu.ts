@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-menu.css";
-import { WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
+import { placePopover, WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -21,7 +21,6 @@ export type WkMenuSeparator = { type: "separator" };
 
 export type WkMenuItem = WkMenuCommand | WkMenuSeparator;
 
-const gap = 4;
 let menuSerial = 0;
 
 function isSeparator(item: WkMenuItem): item is WkMenuSeparator {
@@ -50,7 +49,7 @@ export class WkMenu extends WkElement {
 
   constructor() {
     super();
-    this.label = "Actions";
+    this.label = "";
     this.open = false;
     this.items = [];
   }
@@ -160,17 +159,7 @@ export class WkMenu extends WkElement {
     const trigger = this.#trigger();
     const panel = this.#panel();
     if (!trigger || !panel || !this.open) return;
-    const rect = trigger.getBoundingClientRect();
-    const box = panel.getBoundingClientRect();
-    const width = box.width || 192;
-    const height = box.height || 40;
-    const below = window.innerHeight - rect.bottom;
-    const top = below < height + gap && rect.top > below
-      ? Math.max(8, rect.top - height - gap)
-      : rect.bottom + gap;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    panel.style.top = `${top}px`;
-    panel.style.left = `${left}px`;
+    placePopover(trigger, panel);
   };
 
   #toggle(): void {
@@ -274,7 +263,7 @@ export class WkMenu extends WkElement {
         @click=${this.#toggle}
         @keydown=${this.#onTriggerKey}
       >
-        <span class="label">${this.label}</span>
+        <span class="label">${this.fallback(this.label, "actions")}</span>
         <wk-icon class="chevron" name="chevron-down" size="sm"></wk-icon>
       </button>
       <div
@@ -283,7 +272,7 @@ export class WkMenu extends WkElement {
         part="menu"
         popover="manual"
         role="menu"
-        aria-label=${this.label}
+        aria-label=${this.fallback(this.label, "actions")}
         @keydown=${this.#onMenuKey}
         @click=${this.#choose}
       >

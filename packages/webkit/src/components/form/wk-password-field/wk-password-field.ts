@@ -65,7 +65,7 @@ export class WkPasswordField extends WkFormElement {
             type="button"
             class="reveal"
             part="reveal"
-            aria-label=${this.revealed ? "Hide password" : "Show password"}
+            aria-label=${this.revealed ? this.text("hidePassword") : this.text("showPassword")}
             ?disabled=${this.disabled}
             @click=${() => {
               this.revealed = !this.revealed;

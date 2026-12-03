@@ -31,7 +31,7 @@ export class WkTree extends WkElement {
 
   constructor() {
     super();
-    this.label = "Tree";
+    this.label = "";
     this.nodes = [];
     this.expanded = [];
     this.selected = "";
@@ -111,7 +111,7 @@ export class WkTree extends WkElement {
         <button type="button" data-id=${node.id} @click=${() => this.select(node)}>
           <span class="mark" aria-hidden="true">
             ${hasChildren
-              ? html`<wk-icon name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>`
+              ? html`<wk-icon class=${open ? "" : "dir"} name=${open ? "chevron-down" : "chevron-right"} size="sm"></wk-icon>`
               : nothing}
           </span>
           ${icon ? html`<wk-icon name=${icon} size="sm"></wk-icon>` : nothing}
@@ -126,7 +126,7 @@ export class WkTree extends WkElement {
 
   render() {
     return html`
-      <ul role="tree" aria-label=${this.label} part="tree" @keydown=${this.onKey}>
+      <ul role="tree" aria-label=${this.fallback(this.label, "tree")} part="tree" @keydown=${this.onKey}>
         ${this.nodes.map((node) => this.branch(node))}
       </ul>
     `;

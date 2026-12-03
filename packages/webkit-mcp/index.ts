@@ -1,7 +1,7 @@
 import { MCPServer } from "mcp-use";
 import { z } from "zod";
 import { iconSource, webkitIconNames } from "./icon-names.js";
-import { componentCatalog, themeGuide } from "../webkit/src/catalog.js";
+import { componentCatalog, formatComponent, themeGuide } from "../webkit/src/catalog.js";
 
 const server = new MCPServer({
   name: "webkit",
@@ -21,7 +21,12 @@ const componentSchema = z.object({
   summary: z.string(),
   example: z.string(),
   attributes: z.array(attributeSchema),
-  events: z.array(z.string()),
+  events: z.array(
+    z.object({
+      name: z.string(),
+      detail: z.string(),
+    }),
+  ),
 });
 
 server.tool(
@@ -86,7 +91,7 @@ server.tool(
       content: [
         {
           type: "text",
-          text: `${found.tag}\n${found.summary}\n\n${found.example}`,
+          text: formatComponent(found),
         },
       ],
       structuredContent: found,

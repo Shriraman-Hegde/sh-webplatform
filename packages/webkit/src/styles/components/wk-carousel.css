@@ -1,4 +1,5 @@
 :host { display: block; }
+:host(:dir(rtl)) .dir { transform: scaleX(-1); }
 section {
   display: grid;
   gap: var(--wk-space-3);

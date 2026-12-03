@@ -190,27 +190,27 @@ export class WkTextarea extends WkFormElement {
       <div class="wrap">
         ${this.label ? html`<div class="label">${this.label}</div>` : null}
         <div class="shell">
-          <div class="toolbar" role="toolbar" aria-label="Formatting">
-            ${this.tool("Bold", "B", "bold", () => this.exec("bold"))}
-            ${this.tool("Italic", "I", "italic", () => this.exec("italic"))}
-            ${this.tool("Underline", "U", "underline", () =>
+          <div class="toolbar" role="toolbar" aria-label=${this.text("formatting")}>
+            ${this.tool(this.text("bold"), "B", "bold", () => this.exec("bold"))}
+            ${this.tool(this.text("italic"), "I", "italic", () => this.exec("italic"))}
+            ${this.tool(this.text("underline"), "U", "underline", () =>
               this.exec("underline"),
             )}
-            ${this.tool("Bulleted list", "•", "list", () =>
+            ${this.tool(this.text("bulletedList"), "•", "list", () =>
               this.exec("insertUnorderedList"),
             )}
-            ${this.tool("Numbered list", "1.", "list", () =>
+            ${this.tool(this.text("numberedList"), "1.", "list", () =>
               this.exec("insertOrderedList"),
             )}
-            ${this.tool("Link", "Link", "link", () => this.link())}
+            ${this.tool(this.text("link"), this.text("link"), "link", () => this.link())}
           </div>
           <div
             class="editor"
             role="textbox"
             aria-multiline="true"
-            aria-label=${this.label || "Notes"}
+            aria-label=${this.fallback(this.label, "notes")}
             aria-invalid=${this.error ? "true" : "false"}
-            data-placeholder=${this.placeholder || "Write something…"}
+            data-placeholder=${this.placeholder || this.text("writeSomething")}
             @input=${() => this.emitRich("wk-input")}
             @blur=${() => this.emitRich("wk-change")}
           ></div>

@@ -17,7 +17,7 @@ export class WkPopover extends WkElement {
 
   constructor() {
     super();
-    this.label = "Details";
+    this.label = "";
     this.open = false;
     this.placement = "bottom";
   }
@@ -74,7 +74,7 @@ export class WkPopover extends WkElement {
         aria-haspopup="dialog"
         @click=${this.toggle}
       >
-        ${this.label}
+        ${this.fallback(this.label, "details")}
       </button>
       <div class="panel" part="panel" popover="auto" @toggle=${this.onToggle}>
         <slot></slot>

@@ -361,7 +361,7 @@ export class WkMultiSelect extends WkFormElement {
             class="menu"
             part="menu"
             role="listbox"
-            aria-label=${this.label || "Options"}
+            aria-label=${this.fallback(this.label, "options")}
             aria-multiselectable="true"
             aria-activedescendant=${activeId || nothing}
             tabindex="-1"

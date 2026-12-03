@@ -19,7 +19,7 @@ export class WkRating extends WkElement {
 
   constructor() {
     super();
-    this.label = "Rating";
+    this.label = "";
     this.value = 0;
     this.max = 5;
     this.readonly = false;
@@ -44,10 +44,10 @@ export class WkRating extends WkElement {
   render() {
     const count = Math.max(1, this.max);
     return html`
-      <div role="radiogroup" aria-label=${this.label} part="group" @keydown=${this.onKey}>
+      <div role="radiogroup" aria-label=${this.fallback(this.label, "rating")} aria-readonly=${this.readonly ? "true" : "false"} part="group" @keydown=${this.onKey}>
         ${Array.from({ length: count }, (_, index) => {
           const score = index + 1;
-          return html`<button type="button" role="radio" aria-label=${`${score} of ${count}`} aria-checked=${score === this.value ? "true" : "false"} ?disabled=${this.readonly} data-on=${score <= this.value ? "true" : "false"} @click=${() => this.choose(score)}>★</button>`;
+          return html`<button type="button" role="radio" aria-label=${this.text("scoreOf", { score, count })} aria-checked=${score === this.value ? "true" : "false"} aria-disabled=${this.readonly ? "true" : "false"} data-on=${score <= this.value ? "true" : "false"} @click=${() => this.choose(score)}>★</button>`;
         })}
       </div>
     `;

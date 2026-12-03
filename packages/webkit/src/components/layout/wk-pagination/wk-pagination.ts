@@ -29,7 +29,7 @@ export class WkPagination extends WkElement {
 
   constructor() {
     super();
-    this.label = "Pagination";
+    this.label = "";
     this.page = 1;
     this.pages = 1;
   }
@@ -65,24 +65,24 @@ export class WkPagination extends WkElement {
   render() {
     const items = this.window();
     return html`
-      <nav aria-label=${this.label}>
+      <nav aria-label=${this.fallback(this.label, "pagination")}>
         <button
           type="button"
           ?disabled=${this.page <= 1}
           @click=${() => this.go(this.page - 1)}
         >
-          <wk-icon name="chevron-left" size="sm"></wk-icon>
-          <span>Previous</span>
+          <wk-icon class="dir" name="chevron-left" size="sm"></wk-icon>
+          <span>${this.text("previous")}</span>
         </button>
         ${items[0] > 1
-          ? html`<button type="button" aria-label="Page 1" @click=${() => this.go(1)}>1</button
+          ? html`<button type="button" aria-label=${this.text("page", { n: 1 })} @click=${() => this.go(1)}>1</button
               ><span aria-hidden="true">…</span>`
           : nothing}
         ${items.map(
           (n) => html`
             <button
               type="button"
-              aria-label="Page ${n}"
+              aria-label=${this.text("page", { n })}
               aria-current=${n === this.page ? "page" : nothing}
               @click=${() => this.go(n)}
             >
@@ -92,7 +92,7 @@ export class WkPagination extends WkElement {
         )}
         ${items[items.length - 1] < this.pages
           ? html`<span aria-hidden="true">…</span
-              ><button type="button" aria-label="Page ${this.pages}" @click=${() => this.go(this.pages)}>
+              ><button type="button" aria-label=${this.text("page", { n: this.pages })} @click=${() => this.go(this.pages)}>
                 ${this.pages}
               </button>`
           : nothing}
@@ -101,8 +101,8 @@ export class WkPagination extends WkElement {
           ?disabled=${this.page >= this.pages}
           @click=${() => this.go(this.page + 1)}
         >
-          <span>Next</span>
-          <wk-icon name="chevron-right" size="sm"></wk-icon>
+          <span>${this.text("next")}</span>
+          <wk-icon class="dir" name="chevron-right" size="sm"></wk-icon>
         </button>
       </nav>
     `;

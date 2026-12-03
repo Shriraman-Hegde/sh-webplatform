@@ -1,4 +1,5 @@
 :host { display: block; }
+:host(:dir(rtl)) .dir { transform: scaleX(-1); }
 ul { list-style: none; margin: 0; padding-left: var(--wk-space-4); }
 ul[role="tree"] { padding-left: 0; }
 button {

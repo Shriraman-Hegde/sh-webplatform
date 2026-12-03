@@ -18,7 +18,7 @@ export class WkCode extends WkElement {
   declare copy: boolean;
   declare wrap: boolean;
 
-  #note = "";
+  #note: "" | "copied" | "failed" = "";
   #timer = 0;
 
   constructor() {
@@ -40,12 +40,12 @@ export class WkCode extends WkElement {
     const text = this.textContent ?? "";
     try {
       await navigator.clipboard.writeText(text);
-      this.#note = "Copied";
+      this.#note = "copied";
       this.dispatchEvent(
         new CustomEvent("wk-copy", { detail: { text }, bubbles: true, composed: true }),
       );
     } catch {
-      this.#note = "Copy failed";
+      this.#note = "failed";
     }
     this.requestUpdate();
     window.clearTimeout(this.#timer);
@@ -57,10 +57,10 @@ export class WkCode extends WkElement {
 
   private copyButton(): TemplateResult {
     const note = this.#note;
-    const label = note || "Copy";
+    const label = note === "copied" ? this.text("copied") : note === "failed" ? this.text("copyFailed") : this.text("copy");
     return html`
       <button type="button" @click=${this.onCopy}>
-        <wk-icon name=${note === "Copied" ? "check" : "copy"} size="sm"></wk-icon>
+        <wk-icon name=${note === "copied" ? "check" : "copy"} size="sm"></wk-icon>
         <span>${label}</span>
       </button>
     `;

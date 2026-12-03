@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { cssText } from "../../../styles/css.js";
 import wkStyles from "../../../styles/components/wk-menubar.css";
-import { WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
+import { placePopover, WkElement, watchOverlay, type OverlayWatch } from "../../../base/index.js";
 import { defineElement } from "../../../registry/index.js";
 import "../wk-icon/index.js";
 
@@ -19,7 +19,6 @@ export type WkMenuBarCommand = {
 
 export type WkMenuBarItem = { id: string; label: string; items: Array<WkMenuBarCommand | { type: "separator" }> };
 
-const gap = 4;
 let barSerial = 0;
 
 type WkMenuBarEntry = WkMenuBarCommand | { type: "separator" };
@@ -52,7 +51,7 @@ export class WkMenubar extends WkElement {
 
   constructor() {
     super();
-    this.label = "Menu";
+    this.label = "";
     this.menus = [];
     this.open = "";
     this.tabStop = "";
@@ -140,18 +139,8 @@ export class WkMenubar extends WkElement {
     const trigger = this.#trigger(id);
     const panel = this.#panel(id);
     if (!trigger || !panel) return;
-    const rect = trigger.getBoundingClientRect();
-    const box = panel.getBoundingClientRect();
-    const width = box.width || 192;
-    const height = box.height || 40;
-    const below = window.innerHeight - rect.bottom;
-    const top = below < height + gap && rect.top > below
-      ? Math.max(8, rect.top - height - gap)
-      : rect.bottom + gap;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    panel.style.top = `${top}px`;
-    panel.style.left = `${left}px`;
-  }
+    placePopover(trigger, panel);
+  };
 
   #toggle(id: string): void {
     this.#keyboard = false;
@@ -285,7 +274,7 @@ export class WkMenubar extends WkElement {
 
   render() {
     return html`
-      <div class="bar" part="bar" role="menubar" aria-label=${this.label} aria-orientation="horizontal" @keydown=${this.#onKey}>
+      <div class="bar" part="bar" role="menubar" aria-label=${this.fallback(this.label, "menu")} aria-orientation="horizontal" @keydown=${this.#onKey}>
         ${this.menus.map((menu) => {
           const reserve = menu.items.some((item) => !isSeparator(item) && (item.icon?.trim() || item.group));
           const expanded = this.open === menu.id;

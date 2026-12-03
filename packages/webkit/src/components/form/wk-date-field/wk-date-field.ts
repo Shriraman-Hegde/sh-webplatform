@@ -192,7 +192,7 @@ export class WkDateField extends WkFormElement {
             type="button"
             class="picker"
             part="picker"
-            aria-label="Open calendar"
+            aria-label=${this.text("openCalendar")}
             aria-expanded=${this.open ? "true" : "false"}
             ?disabled=${this.disabled}
             @click=${this.togglePicker}

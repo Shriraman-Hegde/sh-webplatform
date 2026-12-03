@@ -16,4 +16,13 @@ describe("wk-pagination", () => {
     await el.updateComplete;
     expect(el.page).to.equal(3);
   });
+
+  it("mirrors the previous arrow when the page is right to left", async () => {
+    const el = await fixture<WkPagination>(html`<wk-pagination page="2" pages="8" dir="rtl"></wk-pagination>`);
+    const icon = el.shadowRoot?.querySelector("wk-icon") as HTMLElement;
+    expect(getComputedStyle(icon).transform).to.equal("matrix(-1, 0, 0, 1, 0, 0)");
+    el.dir = "ltr";
+    await el.updateComplete;
+    expect(getComputedStyle(icon).transform).to.equal("none");
+  });
 });

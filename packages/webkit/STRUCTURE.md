@@ -11,7 +11,7 @@ Follows [open-wc](https://github.com/open-wc/open-wc) practices for Lit web comp
 | Design tokens | `src/themes/`, `src/theme/` | CSS custom properties + `data-theme` / `data-mode` |
 | Shadow CSS | `src/styles/` | `bootstrap.css` on every element; one sheet per component in `styles/components/` |
 | Element registry | `src/registry/` | `defineElement` — define each `wk-*` once |
-| Base element | `src/base/wk-element.ts` | Shared host styles, `dir`/`lang`, icon access |
+| Base element | `src/base/wk-element.ts` | Shared host styles, `dir`/`lang`, messages, icon access |
 | Lit context | `src/context/` | Icon library (host sets via `bootstrapWebkit` / provider) |
 | Boot | `src/bootstrap.ts` | Host calls once: theme + mode + icons |
 | Icons (sister) | [`@sh-webplatform/icons`](https://github.com/Shriraman-Hegde/sh-webplatform-icons) | SVG → Lit `sh-icon-*` + `iconRegistry` — not vendored here |
@@ -79,6 +79,17 @@ Follows [open-wc](https://github.com/open-wc/open-wc) practices for Lit web comp
 
 Each row element gets a `uuid` as `data-wk-row`. A `uuid` already on the row is reused. The grid does not add one to the row object. An expanded detail or inner grid points back with `data-wk-parent`.
 
+## Accessibility and language
+
+Every `wk-*` element inherits this from `WkElement`:
+
+- `lang` and `dir` on a component win. Otherwise the component reads `<html lang>` and inherits direction from the page. The document language is not copied onto each element.
+- Built-in words go through `text(key)`. Author labels, headings, and slotted text stay as written. An empty label falls back with `fallback(value, key)`.
+- `registerMessages(lang, { close: "…" })` replaces those words for that language. A regional tag such as `fr-CA` uses `fr` when it has no entry of its own, then English.
+- Focus uses `--wk-focus`. Text aligns to the start edge so it follows `dir`.
+
+Dates and weekdays use `Intl` with the element's language. Pages translate their own labels. The kit translates its own controls, such as Close, Previous, and Copy.
+
 ## Form fields
 
 `wk-text-field`, `wk-number-field`, `wk-password-field`, `wk-search-field`, `wk-combobox`, `wk-slider`, `wk-file-drop`, `wk-date-field`, `wk-time-field`, `wk-pin-field`, `wk-color-field`, `wk-tag-field`, and `wk-multi-select` share this contract:
@@ -114,7 +125,9 @@ Tags stay `wk-*`. `defineElement` is the shared loader: the first registration w
 
 ### `composite/`
 
-`wk-workbench` — Storybook composition of the kit. Not a control an app page should copy into a form.
+`wk-workbench` — Storybook composition of the kit. Not a control an app page should copy into a form. It is not in the component catalog.
+
+`wk-data-table`, `wk-status-banner`, and `wk-hover-card` stay for pages that already use them. Do not add features to them. Use `wk-data-grid`, `wk-empty` or `wk-alert`, and `wk-popover` for new work.
 
 ## Shadow root
 

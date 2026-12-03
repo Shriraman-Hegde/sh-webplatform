@@ -27,7 +27,7 @@ export class WkBreadcrumbs extends WkElement {
   render() {
     const last = this.items.length - 1;
     return html`
-      <nav aria-label="Breadcrumb">
+      <nav aria-label=${this.text("breadcrumb")}>
         <ol>
           ${this.items.map(
             (item, index) => html`

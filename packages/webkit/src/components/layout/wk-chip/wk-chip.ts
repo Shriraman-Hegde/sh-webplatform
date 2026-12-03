@@ -33,7 +33,7 @@ export class WkChip extends WkElement {
       <span class="chip" part="chip">
         <slot></slot>
         ${this.removable
-          ? html`<button type="button" part="remove" aria-label="Remove" @click=${this.onRemove}>
+          ? html`<button type="button" part="remove" aria-label=${this.text("remove")} @click=${this.onRemove}>
               <wk-icon name="close" size="sm"></wk-icon>
             </button>`
           : null}

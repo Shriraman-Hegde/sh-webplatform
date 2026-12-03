@@ -71,7 +71,7 @@ export class WkDialog extends WkElement {
       <dialog part="panel" @close=${this.onDialogClose}>
         <header>
           <h2>${this.heading}</h2>
-          <button class="close" type="button" aria-label="Close" @click=${this.close}>
+          <button class="close" type="button" aria-label=${this.text("close")} @click=${this.close}>
             <wk-icon name="close" size="sm"></wk-icon>
           </button>
         </header>

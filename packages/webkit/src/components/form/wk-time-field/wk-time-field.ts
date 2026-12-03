@@ -110,7 +110,7 @@ export class WkTimeField extends WkFormElement {
             type="button"
             class="picker"
             part="picker"
-            aria-label="Open time picker"
+            aria-label=${this.text("openTimePicker")}
             ?disabled=${this.disabled}
             @click=${this.openPicker}
           >

@@ -25,7 +25,7 @@ export class WkColorField extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Color";
+    this.label = "";
     this.value = "#0b6e99";
   }
 
@@ -39,9 +39,9 @@ export class WkColorField extends WkFormElement {
   render() {
     return html`
       <label>
-        <span>${this.label}</span>
+        <span>${this.fallback(this.label, "color")}</span>
         <div class="field">
-          <input part="swatch" type="color" .value=${this.value} ?disabled=${this.disabled} aria-label=${`${this.label} picker`} @input=${(event: Event) => this.commit((event.target as HTMLInputElement).value)} />
+          <input part="swatch" type="color" .value=${this.value} ?disabled=${this.disabled} aria-label=${this.text("colorPicker", { label: this.fallback(this.label, "color") })} @input=${(event: Event) => this.commit((event.target as HTMLInputElement).value)} />
           <input part="control" type="text" name=${this.name} .value=${this.value} ?disabled=${this.disabled} aria-invalid=${this.error ? "true" : "false"} aria-describedby=${describedBy(this)} @change=${(event: Event) => this.commit((event.target as HTMLInputElement).value)} />
         </div>
         ${fieldNotes(this)}

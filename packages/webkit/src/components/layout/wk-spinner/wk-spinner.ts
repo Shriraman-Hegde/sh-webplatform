@@ -17,7 +17,7 @@ export class WkSpinner extends WkElement {
 
   constructor() {
     super();
-    this.label = "Loading";
+    this.label = "";
     this.size = "md";
     this.animated = true;
   }
@@ -30,7 +30,7 @@ export class WkSpinner extends WkElement {
   render() {
     return html`
       <span class="ring" aria-hidden="true"></span>
-      <span role="status">${this.label}</span>
+      <span role="status">${this.fallback(this.label, "loading")}</span>
     `;
   }
 }

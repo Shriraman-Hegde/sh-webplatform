@@ -113,7 +113,7 @@ export class WkSplit extends WkElement {
           aria-valuenow=${this.position}
           aria-valuemin=${minPosition}
           aria-valuemax=${maxPosition}
-          aria-label="Resize panes"
+          aria-label=${this.text("resizePanes")}
           @pointerdown=${this.start}
           @keydown=${this.onKey}
         ></button>

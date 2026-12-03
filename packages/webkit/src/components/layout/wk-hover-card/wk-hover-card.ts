@@ -16,13 +16,21 @@ export class WkHoverCard extends WkElement {
 
   constructor() {
     super();
-    this.label = "Details";
+    this.label = "";
     this.open = false;
   }
 
   static styles = [WkElement.styles, cssText(wkStyles)];
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener("focusout", this.#onFocusOut);
+    this.addEventListener("keydown", this.#onKey);
+  }
+
   override disconnectedCallback(): void {
+    this.removeEventListener("focusout", this.#onFocusOut);
+    this.removeEventListener("keydown", this.#onKey);
     window.clearTimeout(this.timer);
     super.disconnectedCallback();
   }
@@ -31,6 +39,20 @@ export class WkHoverCard extends WkElement {
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => { this.open = open; }, open ? 150 : 80);
   }
+
+  #onFocusOut = (event: FocusEvent): void => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && (next === this || this.contains(next) || this.shadowRoot?.contains(next))) return;
+    this.schedule(false);
+  };
+
+  #onKey = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !this.open) return;
+    event.preventDefault();
+    window.clearTimeout(this.timer);
+    this.open = false;
+    this.renderRoot.querySelector("button")?.focus();
+  };
 
   render() {
     return html`
@@ -41,8 +63,7 @@ export class WkHoverCard extends WkElement {
         @mouseenter=${() => this.schedule(true)}
         @mouseleave=${() => this.schedule(false)}
         @focus=${() => this.schedule(true)}
-        @blur=${() => this.schedule(false)}
-      >${this.label}</button>
+      >${this.fallback(this.label, "details")}</button>
       <div class="card" part="card" ?hidden=${!this.open} @mouseenter=${() => this.schedule(true)} @mouseleave=${() => this.schedule(false)}>
         <slot></slot>
       </div>

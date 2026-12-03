@@ -1,6 +1,9 @@
 :host {
   display: block;
 }
+:host(:dir(rtl)) .dir {
+  transform: scaleX(-1);
+}
 nav {
   display: flex;
   flex-wrap: wrap;

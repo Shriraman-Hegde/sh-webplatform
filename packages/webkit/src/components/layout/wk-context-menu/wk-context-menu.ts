@@ -28,7 +28,7 @@ export class WkContextMenu extends WkElement {
 
   constructor() {
     super();
-    this.label = "Context menu";
+    this.label = "";
     this.items = [];
     this.open = false;
   }
@@ -119,7 +119,7 @@ export class WkContextMenu extends WkElement {
         part="menu"
         popover="auto"
         role="menu"
-        aria-label=${this.label}
+        aria-label=${this.fallback(this.label, "contextMenu")}
         @keydown=${this.onKey}
         @toggle=${this.onToggle}
       >

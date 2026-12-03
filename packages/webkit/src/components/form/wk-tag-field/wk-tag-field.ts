@@ -28,7 +28,7 @@ export class WkTagField extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Tags";
+    this.label = "";
     this.value = [];
   }
 
@@ -102,13 +102,13 @@ export class WkTagField extends WkFormElement {
   render() {
     return html`
       <label>
-        <span>${this.label}</span>
+        <span>${this.fallback(this.label, "tags")}</span>
         <div class="box" part="control" aria-invalid=${this.error ? "true" : "false"} aria-describedby=${describedBy(this)}>
           ${this.value.map(
             (tag) => html`
               <span class="tag">
                 ${tag}
-                <button type="button" aria-label=${`Remove ${tag}`} ?disabled=${this.disabled} @click=${() => this.removeTag(tag)}><wk-icon name="close" size="sm"></wk-icon></button>
+                <button type="button" aria-label=${this.text("removeNamed", { name: tag })} ?disabled=${this.disabled} @click=${() => this.removeTag(tag)}><wk-icon name="close" size="sm"></wk-icon></button>
               </span>
             `,
           )}

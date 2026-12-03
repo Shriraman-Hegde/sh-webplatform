@@ -12,6 +12,15 @@
   border: 1px solid var(--wk-border);
   border-radius: var(--wk-radius);
   box-shadow: var(--wk-shadow-md);
+  transition:
+    opacity var(--wk-ease),
+    transform var(--wk-ease);
+}
+@starting-style {
+  .panel:popover-open {
+    opacity: calc(1 - var(--wk-motion, 1));
+    transform: translateY(calc(-4px * var(--wk-motion, 1)));
+  }
 }
 button {
   display: flex;

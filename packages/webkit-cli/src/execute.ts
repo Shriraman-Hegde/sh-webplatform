@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { componentCatalog, themeGuide, type ComponentDoc } from "../../webkit/src/catalog.ts";
+import { componentCatalog, formatComponent, themeGuide, type ComponentDoc } from "../../webkit/src/catalog.ts";
 import { iconNames, iconSource } from "./icons.ts";
 
 export type Io = {
@@ -125,17 +125,7 @@ function componentGet(io: Io, tag: string | undefined, json: boolean): number {
     return fail(io, `No component named ${tag}.`, "wk component get <tag>\n  wk component list");
   }
   if (json) return printJson(io, found);
-  const attributes =
-    found.attributes.length === 0
-      ? "  (none)"
-      : padRows(found.attributes.map((item) => [item.name, item.description]))
-          .split("\n")
-          .map((line) => `  ${line}`)
-          .join("\n");
-  const events = found.events.length === 0 ? "  (none)" : found.events.map((name) => `  ${name}`).join("\n");
-  io.stdout(
-    `${found.tag}\n${found.summary}\n\nexample:\n${found.example}\n\nattributes:\n${attributes}\n\nevents:\n${events}\n`,
-  );
+  io.stdout(formatComponent(found));
   return 0;
 }
 

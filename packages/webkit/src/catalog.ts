@@ -3,13 +3,36 @@ export type ComponentAttribute = {
   description: string;
 };
 
+export type ComponentEvent = {
+  name: string;
+  detail: string;
+};
+
 export type ComponentDoc = {
   tag: string;
   summary: string;
   example: string;
   attributes: ComponentAttribute[];
-  events: string[];
+  events: ComponentEvent[];
 };
+
+function pad(rows: Array<[string, string]>): string {
+  const width = rows.reduce((max, [name]) => Math.max(max, name.length), 0);
+  return rows.map(([name, detail]) => `  ${name.padEnd(width)}  ${detail}`).join("\n");
+}
+
+/** Text form shared by the CLI and the MCP server. */
+export function formatComponent(found: ComponentDoc): string {
+  const attributes =
+    found.attributes.length === 0
+      ? "  (none)"
+      : pad(found.attributes.map((item) => [item.name, item.description]));
+  const events =
+    found.events.length === 0
+      ? "  (none)"
+      : pad(found.events.map((item) => [item.name, item.detail]));
+  return `${found.tag}\n${found.summary}\n\nexample:\n${found.example}\n\nattributes:\n${attributes}\n\nevents:\n${events}\n`;
+}
 
 export const componentCatalog: ComponentDoc[] = [
   {
@@ -49,7 +72,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input"],
+    events: [{"name":"wk-input","detail":"{ value }"}],
   },
   {
     tag: "wk-textarea",
@@ -65,7 +88,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input", "wk-change"],
+    events: [{"name":"wk-input","detail":"{ value }"},{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-select",
@@ -81,7 +104,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "leading-icon", description: "Icon in the closed field" },
       { name: "disabled", description: "Disables the field" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-multi-select",
@@ -99,7 +122,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value, values }"}],
   },
   {
     tag: "wk-checkbox",
@@ -112,7 +135,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "checked", description: "Checked state" },
       { name: "disabled", description: "Disables the box" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ checked, value }"}],
   },
   {
     tag: "wk-switch",
@@ -125,7 +148,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "checked", description: "On state" },
       { name: "disabled", description: "Disables the switch" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ checked, value }"}],
   },
   {
     tag: "wk-radio-group",
@@ -138,7 +161,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "options", description: "Property: { value, label }[]" },
       { name: "disabled", description: "Disables the group" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-pagination",
@@ -150,7 +173,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "page", description: "Same number as value" },
       { name: "pages", description: "Total pages" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ page }"}],
   },
   {
     tag: "wk-drawer",
@@ -162,7 +185,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "placement", description: "end | start" },
       { name: "size", description: "sm | md | lg. Default md" },
     ],
-    events: ["wk-close"],
+    events: [{"name":"wk-close","detail":"none"}],
   },
   {
     tag: "wk-menu",
@@ -173,7 +196,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "open", description: "Menu is open" },
       { name: "items", description: "Property: { value, label, icon?, shortcut?, disabled?, separator? }[]" },
     ],
-    events: ["wk-select"],
+    events: [{"name":"wk-select","detail":"{ value }"}],
   },
   {
     tag: "wk-toast",
@@ -184,7 +207,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "tone", description: "info | success | warning | danger" },
       { name: "duration", description: "Milliseconds before dismiss. 0 stays" },
     ],
-    events: ["wk-close"],
+    events: [{"name":"wk-close","detail":"none"}],
   },
   {
     tag: "wk-avatar",
@@ -232,7 +255,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "open", description: "Show the dialog" },
       { name: "heading", description: "Dialog heading" },
     ],
-    events: ["wk-close"],
+    events: [{"name":"wk-close","detail":"none"}],
   },
   {
     tag: "wk-alert",
@@ -267,7 +290,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "value", description: "Active tab id. active is the same id." },
       { name: "active", description: "Same id as value" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ id }"}],
   },
   {
     tag: "wk-accordion",
@@ -279,7 +302,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "openIds", description: "Same list as value" },
       { name: "multiple", description: "Allow several panels open" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ openIds }"}],
   },
   {
     tag: "wk-icon",
@@ -302,7 +325,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "variant", description: "neutral | accent" },
       { name: "removable", description: "Shows a remove button" },
     ],
-    events: ["wk-remove"],
+    events: [{"name":"wk-remove","detail":"none"}],
   },
   {
     tag: "wk-popover",
@@ -423,7 +446,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input", "wk-change"],
+    events: [{"name":"wk-input","detail":"{ value }"},{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-password-field",
@@ -440,7 +463,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input"],
+    events: [{"name":"wk-input","detail":"{ value }"}],
   },
   {
     tag: "wk-search-field",
@@ -457,7 +480,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input", "wk-search"],
+    events: [{"name":"wk-input","detail":"{ value }"},{"name":"wk-search","detail":"{ value }"}],
   },
   {
     tag: "wk-combobox",
@@ -476,7 +499,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-slider",
@@ -495,7 +518,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the slider" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input", "wk-change"],
+    events: [{"name":"wk-input","detail":"{ value }"},{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-file-drop",
@@ -515,7 +538,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the drop zone" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ files, value }"}],
   },
   {
     tag: "wk-date-field",
@@ -533,7 +556,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-time-field",
@@ -553,7 +576,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-pin-field",
@@ -569,7 +592,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-input", "wk-change"],
+    events: [{"name":"wk-input","detail":"{ value }"},{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-color-field",
@@ -584,7 +607,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-tag-field",
@@ -600,7 +623,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "disabled", description: "Disables the field" },
       { name: "error", description: "Error state" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value, tags }"}],
   },
   {
     tag: "wk-side-nav",
@@ -612,7 +635,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "active", description: "Same id as value" },
       { name: "items", description: "Property: { id, label, icon? }[]" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ id }"}],
   },
   {
     tag: "wk-top-bar",
@@ -635,7 +658,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "value", description: "Selected value" },
       { name: "options", description: "Property: { value, label }[]" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-skip-link",
@@ -656,7 +679,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "active", description: "Same id as value" },
       { name: "steps", description: "Property: { id, label }[]" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ id }"}],
   },
   {
     tag: "wk-stack",
@@ -679,7 +702,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "value", description: "Divider percent, from 20 to 80. position is the same number." },
       { name: "position", description: "Same percent as value" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ position }"}],
   },
   {
     tag: "wk-scroll-area",
@@ -696,7 +719,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "label", description: "Accessible name" },
       { name: "items", description: "Property: { id, label, detail?, icon? }[]" },
     ],
-    events: ["wk-select"],
+    events: [{"name":"wk-select","detail":"{ id }"}],
   },
   {
     tag: "wk-description-list",
@@ -715,7 +738,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "expanded", description: "Same list as value" },
       { name: "selected", description: "Selected leaf id" },
     ],
-    events: ["wk-change", "wk-select"],
+    events: [{"name":"wk-change","detail":"{ expanded }"},{"name":"wk-select","detail":"{ value }"}],
   },
   {
     tag: "wk-timeline",
@@ -740,7 +763,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "menus", description: "Property: menu definitions" },
       { name: "open", description: "Open menu id" },
     ],
-    events: ["wk-select"],
+    events: [{"name":"wk-select","detail":"{ value }"}],
   },
   {
     tag: "wk-context-menu",
@@ -750,7 +773,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "label", description: "Accessible name. Default Context menu" },
       { name: "items", description: "Property: { value, label, icon?, disabled? }[]" },
     ],
-    events: ["wk-select"],
+    events: [{"name":"wk-select","detail":"{ value }"}],
   },
   {
     tag: "wk-command-palette",
@@ -762,7 +785,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "query", description: "Same text as value" },
       { name: "commands", description: "Property: { value, label, group? }[]" },
     ],
-    events: ["wk-select", "wk-close"],
+    events: [{"name":"wk-select","detail":"{ value }"},{"name":"wk-close","detail":"none"}],
   },
   {
     tag: "wk-hover-card",
@@ -798,7 +821,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "max", description: "Star count. Default 5" },
       { name: "readonly", description: "Prevents changes" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-banner",
@@ -810,7 +833,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "dismissible", description: "Shows a dismiss button" },
       { name: "open", description: "Banner is visible" },
     ],
-    events: ["wk-close"],
+    events: [{"name":"wk-close","detail":"none"}],
   },
   {
     tag: "wk-inline-message",
@@ -849,7 +872,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "copy", description: "Shows a button that copies the code. Off until set" },
       { name: "wrap", description: "Wraps long lines in a block" },
     ],
-    events: ["wk-copy"],
+    events: [{"name":"wk-copy","detail":"{ text }"}],
   },
   {
     tag: "wk-avatar-group",
@@ -870,7 +893,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "year", description: "Visible year" },
       { name: "month", description: "Visible month, 0–11" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ value }"}],
   },
   {
     tag: "wk-carousel",
@@ -882,7 +905,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "value", description: "Visible slide index. index is the same number." },
       { name: "index", description: "Same index as value" },
     ],
-    events: ["wk-change"],
+    events: [{"name":"wk-change","detail":"{ index, id }"}],
   },
   {
     tag: "wk-data-grid",
@@ -907,14 +930,7 @@ export const componentCatalog: ComponentDoc[] = [
       { name: "columns", description: "Property: { key, label, sortable?, filterable?, hidden? }[]" },
       { name: "rows", description: "Property: { id?, uuid?, detail?, rows?, grid?, [column]: string }[]. The row element gets data-wk-row. A uuid already on the row is reused, and the grid does not add one to the object. rows is a child list only when it is an array, and grid is a nested grid only when it has columns and rows. String columns with those names stay cells." },
     ],
-    events: ["wk-sort", "wk-filter", "wk-columns", "wk-page", "wk-select", "wk-expand", "wk-rows", "wk-inner"],
-  },
-  {
-    tag: "wk-workbench",
-    summary: "Storybook composition of the kit. The request card is a form and lists what it posts. Not a control an app page should copy.",
-    example: `<wk-workbench></wk-workbench>`,
-    attributes: [],
-    events: [],
+    events: [{"name":"wk-sort","detail":"{ key, direction }"},{"name":"wk-filter","detail":"{ key, value, values, filters }"},{"name":"wk-columns","detail":"{ columns, hidden }"},{"name":"wk-page","detail":"{ page, pages, pageSize }"},{"name":"wk-select","detail":"{ ids }"},{"name":"wk-expand","detail":"{ id, open }"},{"name":"wk-rows","detail":"{ rows }"},{"name":"wk-inner","detail":"{ id, event, detail }"}],
   },
 ];
 
@@ -932,5 +948,5 @@ bootstrapWebkit({
   icons: defaultIconLibrary,
 });`,
   notes:
-    "Put data-theme, data-mode, and data-motion on the document element. themes.css holds color tokens. Component CSS is adopted inside each shadow root, so a page rule cannot style the inner button or field. --wk-* tokens inherit into the shadow tree. Named parts (wk-button::part(control), wk-text-field::part(control), wk-card::part(surface), wk-dialog::part(panel)) are the styling hooks. Slots project the app's content. data-motion=off sets --wk-motion to 0.",
+    "Put data-theme, data-mode, and data-motion on the document element. themes.css holds color tokens. Component CSS is adopted inside each shadow root, so a page rule cannot style the inner button or field. --wk-* tokens inherit into the shadow tree. Named parts (wk-button::part(control), wk-text-field::part(control), wk-card::part(surface), wk-dialog::part(panel)) are the styling hooks. Slots project the app's content. data-motion=off sets --wk-motion to 0. Built-in words change through registerMessages from @sh-webplatform/webkit.",
 };

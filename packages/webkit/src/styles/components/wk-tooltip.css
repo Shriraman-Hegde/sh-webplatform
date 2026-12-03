@@ -17,7 +17,10 @@
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transition: opacity calc(120ms * var(--wk-motion, 1)) var(--wk-ease, ease);
+}
+.tip[aria-hidden="false"] {
+  opacity: 1;
 }
 :host([placement="top"]) .tip,
 :host(:not([placement])) .tip {
@@ -25,10 +28,6 @@
 }
 :host([placement="bottom"]) .tip {
   top: calc(100% + 0.4rem);
-}
-:host(:hover) .tip,
-:host(:focus-within) .tip {
-  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .tip {

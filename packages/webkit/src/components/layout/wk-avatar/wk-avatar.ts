@@ -35,7 +35,7 @@ export class WkAvatar extends WkElement {
   render() {
     const src = this.src.trim();
     return html`
-      <span role="img" aria-label=${this.label || "Avatar"}>
+      <span role="img" aria-label=${this.fallback(this.label, "avatar")}>
         ${src
           ? html`<img src=${src} alt="" />`
           : html`<span class="initials">${this.initials}</span>`}

@@ -99,7 +99,7 @@ export class WkButton extends WkFormElement {
         type="button"
         value=${this.value}
         @click=${this.onPress}
-        aria-label=${this.iconOnly ? iconName || "Button" : nothing}
+        aria-label=${this.iconOnly ? iconName || this.text("button") : nothing}
       >
         ${this.loading ? html`<span class="ring" aria-hidden="true"></span>` : null}
         ${iconName && this.iconPosition !== "end" ? iconEl : null}

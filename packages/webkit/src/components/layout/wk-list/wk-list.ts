@@ -18,7 +18,7 @@ export class WkList extends WkElement {
 
   constructor() {
     super();
-    this.label = "List";
+    this.label = "";
     this.items = [];
   }
 
@@ -30,7 +30,7 @@ export class WkList extends WkElement {
 
   render() {
     return html`
-      <ul aria-label=${this.label} part="list">
+      <ul aria-label=${this.fallback(this.label, "list")} part="list">
         ${this.items.map(
           (item) => html`
             <li>

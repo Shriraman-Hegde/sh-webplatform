@@ -27,7 +27,7 @@ export class WkPinField extends WkFormElement {
   constructor() {
     super();
     initFieldChrome(this);
-    this.label = "Code";
+    this.label = "";
     this.value = "";
     this.length = 6;
   }
@@ -74,14 +74,14 @@ export class WkPinField extends WkFormElement {
     const count = Math.max(1, this.length || 1);
     return html`
       <fieldset ?disabled=${this.disabled} aria-describedby=${describedBy(this)}>
-        <legend>${this.label}</legend>
+        <legend>${this.fallback(this.label, "code")}</legend>
         <div class="boxes">
           ${Array.from({ length: count }, (_, index) => html`
             <input
               part="control"
               inputmode="numeric"
               maxlength="1"
-              aria-label=${`${this.label} digit ${index + 1}`}
+              aria-label=${this.text("digit", { label: this.fallback(this.label, "code"), n: index + 1 })}
               .value=${this.value[index] ?? ""}
               ?disabled=${this.disabled}
               aria-invalid=${this.error ? "true" : "false"}

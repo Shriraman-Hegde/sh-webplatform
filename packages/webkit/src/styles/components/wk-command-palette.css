@@ -7,6 +7,15 @@ dialog {
   background: var(--wk-surface);
   color: var(--wk-ink);
   box-shadow: var(--wk-shadow-md);
+  transition:
+    opacity var(--wk-ease),
+    transform var(--wk-ease);
+}
+@starting-style {
+  dialog[open] {
+    opacity: calc(1 - var(--wk-motion, 1));
+    transform: translateY(calc(8px * var(--wk-motion, 1)));
+  }
 }
 dialog::backdrop { background: color-mix(in srgb, var(--wk-ink) 45%, transparent); }
 input {
